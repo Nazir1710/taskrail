@@ -4,9 +4,9 @@ All notable changes. Versions follow [Semantic Versioning](https://semver.org/);
 version can change interfaces. Upgrade steps are in the
 [runbook](docs/operations/runbooks.md#upgrade).
 
-## 0.2.0 (unreleased)
+## 0.2.0 (2026-12-30)
 
-The first public release.
+First alpha release.
 
 ### Job queue
 
@@ -41,6 +41,16 @@ The first public release.
 - Prometheus metrics, six Grafana dashboards, tested alert rules and OpenTelemetry traces
 - `deploy/taskrail.sh` for start, stop, backup, restore and upgrade
 - Reproducible [benchmarks](docs/benchmarks.md) and reliability experiments
+
+### Known limitations
+
+- One PostgreSQL server with no failover. Submissions and execution pause while it is unavailable.
+- Eligible jobs use at-least-once delivery within their attempt limit. Handlers should be idempotent
+  because an attempt can repeat after worker loss.
+- Workflows are fixed graphs and reruns restart the whole graph. Schedules use UTC with a minimum
+  interval of one minute.
+- Access roles apply across the deployment. There is no tenant isolation or single sign-on.
+- Workers run registered Python handlers as trusted code. See the [complete limitations](README.md#limitations).
 
 ### Upgrading from a development version
 
