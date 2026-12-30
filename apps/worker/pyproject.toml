@@ -1,0 +1,29 @@
+[project]
+name = "taskrail-worker"
+version = "0.2.0"
+description = "TaskRail worker process"
+requires-python = ">=3.13"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Nazir1710" }]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3.13",
+    "Typing :: Typed",
+    # Part of the container image. PyPI refuses uploads with this classifier.
+    "Private :: Do Not Upload",
+]
+urls = { Repository = "https://github.com/Nazir1710/taskrail" }
+dependencies = [
+    "taskrail-core",
+]
+
+[project.scripts]
+taskrail-worker = "taskrail_worker.__main__:main"
+
+[tool.uv.sources]
+taskrail-core = { workspace = true }
+
+[build-system]
+requires = ["uv_build>=0.13.12,<0.15"]
+build-backend = "uv_build"

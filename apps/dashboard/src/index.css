@@ -1,0 +1,158 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Light theme. The dark theme below is the default, set on <html>. */
+:root {
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --raised: #eaeef4;
+  --line: #d3dbe6;
+  --line-strong: #7d8aa0;
+  --ink: #101b2e;
+  --muted: #4a5871;
+  --accent: #047857;
+  --accent-ink: #ffffff;
+  --accent-text: #046c4e;
+  --danger: #b42318;
+  --danger-ink: #ffffff;
+  --warn: #8a4b08;
+
+  --state-queued: #2a5fc4;
+  --state-running: #0a6c99;
+  --state-done: #046c4e;
+  --state-failed: #b42318;
+  --state-retry: #8a4b08;
+  --state-scheduled: #3857a8;
+  --state-cancelled: #8a3866;
+  --state-skipped: #485b75;
+  --state-idle: #4a5871;
+  --state-blocked: #6b4fa8;
+  --graph-edge: #546882;
+
+  --chart-running: #2a6fd1;
+  --chart-due: #b46c00;
+  --chart-waiting: #7a5cc7;
+  --chart-succeeded: #008a5a;
+  --chart-cancelled: #7a5cc7;
+  --chart-dead: #d9403a;
+}
+
+.dark {
+  --bg: #0b1120;
+  --surface: #121a2c;
+  --raised: #1a2439;
+  --line: #27334c;
+  --line-strong: #64728e;
+  --ink: #e4eaf4;
+  --muted: #9aa8c0;
+  --accent: #10b981;
+  --accent-ink: #03231a;
+  --accent-text: #3fd6a0;
+  --danger: #e5534b;
+  --danger-ink: #1c0503;
+  --warn: #e3b35c;
+
+  --state-queued: #82a6f5;
+  --state-running: #45c0ee;
+  --state-done: #3fd6a0;
+  --state-failed: #f5827a;
+  --state-retry: #e3b35c;
+  --state-scheduled: #a7bbff;
+  --state-cancelled: #eda4cf;
+  --state-skipped: #b2bfd4;
+  --state-idle: #9aa8c0;
+  --state-blocked: #b7a4ec;
+  --graph-edge: #8c9fbc;
+
+  --chart-running: #3987e5;
+  --chart-due: #c98500;
+  --chart-waiting: #9085e9;
+  --chart-succeeded: #10a874;
+  --chart-cancelled: #9085e9;
+  --chart-dead: #eb6263;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-text: var(--accent-text);
+  --color-danger: var(--danger);
+  --color-danger-ink: var(--danger-ink);
+  --color-warn: var(--warn);
+  --color-state-queued: var(--state-queued);
+  --color-state-running: var(--state-running);
+  --color-state-done: var(--state-done);
+  --color-state-failed: var(--state-failed);
+  --color-state-retry: var(--state-retry);
+  --color-state-scheduled: var(--state-scheduled);
+  --color-state-cancelled: var(--state-cancelled);
+  --color-state-skipped: var(--state-skipped);
+  --color-state-idle: var(--state-idle);
+  --color-state-blocked: var(--state-blocked);
+  --font-sans: 'Inter', ui-sans-serif, system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* React Flow reads these for its own controls, minimap and background. */
+.react-flow {
+  --xy-background-color: var(--surface);
+  --xy-edge-stroke: var(--graph-edge);
+  --xy-edge-stroke-selected: var(--accent-text);
+  --xy-controls-button-background-color: var(--surface);
+  --xy-controls-button-background-color-hover: var(--raised);
+  --xy-controls-button-color: var(--ink);
+  --xy-controls-button-border-color: var(--line);
+  --xy-minimap-background-color: var(--raised);
+  --xy-minimap-mask-background-color: color-mix(in srgb, var(--bg) 60%, transparent);
+  --xy-attribution-background-color: transparent;
+}
+.react-flow__attribution a {
+  color: var(--muted);
+}
+.react-flow__node:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 3px;
+}
+
+@utility link {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+}

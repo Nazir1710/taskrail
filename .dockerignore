@@ -1,0 +1,14 @@
+*
+!pyproject.toml
+!uv.lock
+!alembic.ini
+!README.md
+!LICENSE
+!packages
+!apps
+!migrations
+# The dashboard has its own image.
+apps/dashboard
+**/__pycache__
+**/*.pyc
+**/.env*

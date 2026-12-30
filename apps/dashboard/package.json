@@ -1,0 +1,61 @@
+{
+  "name": "taskrail-dashboard",
+  "private": true,
+  "version": "0.2.0",
+  "license": "Apache-2.0",
+  "author": "Nazir1710",
+  "type": "module",
+  "engines": {
+    "node": ">=22.22.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --build && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --build",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "screenshots": "playwright test --config playwright.screenshots.config.ts",
+    "api:types": "openapi-typescript openapi.json --default-non-nullable=false --output src/api/schema.d.ts && prettier --write src/api/schema.d.ts"
+  },
+  "dependencies": {
+    "@dagrejs/dagre": "3.1.5",
+    "@radix-ui/react-dialog": "1.3.8",
+    "@tanstack/react-query": "5.109.0",
+    "@xyflow/react": "13.1.0",
+    "clsx": "2.1.1",
+    "lucide-react": "1.96.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-router": "8.5.5",
+    "recharts": "3.11.3",
+    "tailwind-merge": "3.7.3"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.1",
+    "@tailwindcss/vite": "4.3.5",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/jest-dom": "7.0.1",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.15",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.1",
+    "jsdom": "27.4.0",
+    "openapi-typescript": "7.13.0",
+    "prettier": "3.10.3",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.79.0",
+    "vite": "8.4.6",
+    "vitest": "4.1.12"
+  }
+}

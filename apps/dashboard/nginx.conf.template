@@ -1,0 +1,78 @@
+# Serves the dashboard and forwards API requests, so that the browser only ever talks to one
+# origin. The API authenticates every request; nothing is decided here.
+#
+# A template: the entry point of the image replaces ${DASHBOARD_HOSTS} and ${DASHBOARD_API}.
+
+# The API logs requests with route templates. nginx's default access log includes the URL.
+access_log off;
+
+# Says https if a proxy in front ended TLS. The API believes this only from an address in
+# TASKRAIL_TRUSTED_PROXIES, and a browser that lies about it harms nobody but itself.
+map $http_x_forwarded_proto $taskrail_proto {
+    default $scheme;
+    https https;
+}
+
+# A request for any other host name is refused, which stops DNS rebinding here as well as in
+# the API.
+server {
+    listen 8080 default_server;
+    server_name _;
+    return 421;
+}
+
+server {
+    listen 8080;
+    server_name ${DASHBOARD_HOSTS};
+    server_tokens off;
+    root /usr/share/nginx/html;
+
+    # Docker's DNS. Asking again keeps working after the API container was replaced.
+    resolver 127.0.0.11 valid=10s ipv6=off;
+    set $api ${DASHBOARD_API};
+    client_max_body_size 1m;
+
+    # Locations add no headers of their own, so these apply to every response.
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'" always;
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy no-referrer always;
+    add_header Cross-Origin-Resource-Policy same-origin always;
+
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+
+    # The API checks the Host header against its allow-list, so pass the browser's on.
+    proxy_set_header Host $http_host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $taskrail_proto;
+    proxy_connect_timeout 5s;
+    proxy_read_timeout 30s;
+
+    location = /api/v1/events/stream {
+        proxy_pass $api;
+        proxy_http_version 1.1;
+        # One header here replaces all the inherited ones.
+        proxy_set_header Connection "";
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $taskrail_proto;
+        proxy_buffering off;
+        proxy_read_timeout 60s;
+        gzip off;
+    }
+    location /api/ {
+        proxy_pass $api;
+    }
+    location /health/ {
+        proxy_pass $api;
+    }
+    # File names under assets/ carry a content hash.
+    location /assets/ {
+        expires 1y;
+        try_files $uri =404;
+    }
+    location / {
+        expires -1;
+        try_files $uri /index.html;
+    }
+}

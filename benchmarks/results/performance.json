@@ -1,0 +1,2301 @@
+{
+  "format": 1,
+  "started_at": "2026-12-29T21:21:15+00:00",
+  "command": "python -m benchmarks run",
+  "environment": {
+    "hardware": {
+      "cpu": "Intel(R) Core(TM) i5-8365U CPU @ 1.60GHz",
+      "logical_cpus": 8,
+      "memory_mib": 7172
+    },
+    "software": {
+      "kernel": "7.0.0-56-generic",
+      "python": "3.13.18",
+      "docker": "29.1.3",
+      "postgres_image": "postgres:17-alpine",
+      "taskrail-core": "0.2.0",
+      "fastapi": "0.169.1",
+      "uvicorn": "0.58.0",
+      "SQLAlchemy": "2.1.10",
+      "psycopg": "3.3.11"
+    },
+    "database": {
+      "effective_cache_size": "4GB",
+      "fsync": "on",
+      "full_page_writes": "on",
+      "max_connections": "100",
+      "max_wal_size": "1GB",
+      "random_page_cost": "4",
+      "server_version": "17.12",
+      "shared_buffers": "128MB",
+      "synchronous_commit": "on",
+      "work_mem": "4MB"
+    },
+    "database_options": [
+      "shared_preload_libraries=pg_stat_statements",
+      "track_io_timing=on"
+    ],
+    "api_settings": {
+      "TASKRAIL_RATE_LIMIT_PER_SECOND": "0",
+      "TASKRAIL_MAX_WAITING_JOBS": "0"
+    },
+    "load_average": 5.25
+  },
+  "results": {
+    "submission_1_clients_1_api": {
+      "summary": "POST /jobs from 1 clients to 1 API process(es)",
+      "parameters": {
+        "clients": 1,
+        "processes": 1
+      },
+      "headline": {
+        "name": "requests_per_second",
+        "unit": "requests/s",
+        "median": 90.09,
+        "min": 88.97,
+        "max": 90.27,
+        "repeats": [
+          90.27,
+          88.97,
+          90.09
+        ]
+      },
+      "pooled": {
+        "latency_ms": {
+          "samples": 1617,
+          "p50": 10.906,
+          "p95": 12.351,
+          "p99": 20.418,
+          "max": 34.421
+        }
+      },
+      "repeats": [
+        {
+          "requests_per_second": 90.266,
+          "latency_ms": {
+            "samples": 542,
+            "p50": 10.873,
+            "p95": 12.059,
+            "max": 34.421
+          },
+          "errors": {},
+          "jobs_stored": 628,
+          "resources": {
+            "api": {
+              "cpu_cores": 0.627,
+              "peak_memory_mib": 79.1
+            },
+            "database": {
+              "cpu_cores": 0.121,
+              "peak_memory_mib": 39.0
+            }
+          },
+          "machine": {
+            "cpu_cores": 1.22,
+            "clock_mhz": 2999
+          }
+        },
+        {
+          "requests_per_second": 88.971,
+          "latency_ms": {
+            "samples": 534,
+            "p50": 10.931,
+            "p95": 12.662,
+            "max": 25.856
+          },
+          "errors": {},
+          "jobs_stored": 618,
+          "resources": {
+            "api": {
+              "cpu_cores": 0.631,
+              "peak_memory_mib": 79.1
+            },
+            "database": {
+              "cpu_cores": 0.121,
+              "peak_memory_mib": 39.7
+            }
+          },
+          "machine": {
+            "cpu_cores": 1.33,
+            "clock_mhz": 3091
+          }
+        },
+        {
+          "requests_per_second": 90.086,
+          "latency_ms": {
+            "samples": 541,
+            "p50": 10.935,
+            "p95": 12.144,
+            "max": 22.65
+          },
+          "errors": {},
+          "jobs_stored": 626,
+          "resources": {
+            "api": {
+              "cpu_cores": 0.632,
+              "peak_memory_mib": 79.1
+            },
+            "database": {
+              "cpu_cores": 0.122,
+              "peak_memory_mib": 39.8
+            }
+          },
+          "machine": {
+            "cpu_cores": 1.23,
+            "clock_mhz": 3094
+          }
+        }
+      ]
+    },
+    "submission_8_clients_1_api": {
+      "summary": "POST /jobs from 8 clients to 1 API process(es)",
+      "parameters": {
+        "clients": 8,
+        "processes": 1
+      },
+      "headline": {
+        "name": "requests_per_second",
+        "unit": "requests/s",
+        "median": 138.11,
+        "min": 117.69,
+        "max": 140.09,
+        "repeats": [
+          140.09,
+          117.69,
+          138.11
+        ]
+      },
+      "pooled": {
+        "latency_ms": {
+          "samples": 2388,
+          "p50": 58.752,
+          "p95": 78.773,
+          "p99": 112.341,
+          "max": 134.463
+        }
+      },
+      "repeats": [
+        {
+          "requests_per_second": 140.091,
+          "latency_ms": {
+            "samples": 845,
+            "p50": 56.105,
+            "p95": 70.281,
+            "max": 134.463
+          },
+          "errors": {},
+          "jobs_stored": 994,
+          "resources": {
+            "api": {
+              "cpu_cores": 1.03,
+              "peak_memory_mib": 79.9
+            },
+            "database": {
+              "cpu_cores": 0.247,
+              "peak_memory_mib": 53.0
+            }
+          },
+          "machine": {
+            "cpu_cores": 1.85,
+            "clock_mhz": 2807
+          }
+        },
+        {
+          "requests_per_second": 117.694,
+          "latency_ms": {
+            "samples": 710,
+            "p50": 65.479,
+            "p95": 91.209,
+            "max": 129.638
+          },
+          "errors": {},
+          "jobs_stored": 846,
+          "resources": {
+            "api": {
+              "cpu_cores": 1.025,
+              "peak_memory_mib": 80.0
+            },
+            "database": {
+              "cpu_cores": 0.242,
+              "peak_memory_mib": 53.0
+            }
+          },
+          "machine": {
+            "cpu_cores": 2.65,
+            "clock_mhz": 2551
+          }
+        },
+        {
+          "requests_per_second": 138.108,
+          "latency_ms": {
+            "samples": 833,
+            "p50": 57.048,
+            "p95": 68.625,
+            "max": 120.621
+          },
+          "errors": {},
+          "jobs_stored": 979,
+          "resources": {
+            "api": {
+              "cpu_cores": 1.03,
+              "peak_memory_mib": 80.0
+            },
+            "database": {
+              "cpu_cores": 0.241,
+              "peak_memory_mib": 53.0
+            }
+          },
+          "machine": {
+            "cpu_cores": 1.89,
+            "clock_mhz": 2786
+          }
+        }
+      ]
+    },
+    "submission_32_clients_1_api": {
+      "summary": "POST /jobs from 32 clients to 1 API process(es)",
+      "parameters": {
+        "clients": 32,
+        "processes": 1
+      },
+      "headline": {
+        "name": "requests_per_second",
+        "unit": "requests/s",
+        "median": 131.04,
+        "min": 120.64,
+        "max": 131.58,
+        "repeats": [
+          131.58,
+          131.04,
+          120.64
+        ]
+      },
+      "pooled": {
+        "latency_ms": {
+          "samples": 2357,
+          "p50": 237.676,
+          "p95": 388.647,
+          "p99": 500.172,
+          "max": 655.885
+        }
+      },
+      "repeats": [
+        {
+          "requests_per_second": 131.58,
+          "latency_ms": {
+            "samples": 808,
+            "p50": 236.468,
+            "p95": 369.824,
+            "max": 614.399
+          },
+          "errors": {},
+          "jobs_stored": 962,
+          "resources": {
+            "api": {
+              "cpu_cores": 1.043,
+              "peak_memory_mib": 81.9
+            },
+            "database": {
+              "cpu_cores": 0.232,
+              "peak_memory_mib": 53.2
+            }
+          },
+          "machine": {
+            "cpu_cores": 1.83,
+            "clock_mhz": 2793
+          }
+        },
+        {
+          "requests_per_second": 131.045,
+          "latency_ms": {
+            "samples": 806,
+            "p50": 234.71,
+            "p95": 374.767,
+            "max": 513.942
+          },
+          "errors": {},
+          "jobs_stored": 952,
+          "resources": {
+            "api": {
+              "cpu_cores": 1.039,
+              "peak_memory_mib": 81.8
+            },
+            "database": {
+              "cpu_cores": 0.232,
+              "peak_memory_mib": 53.3
+            }
+          },
+          "machine": {
+            "cpu_cores": 1.91,
+            "clock_mhz": 2766
+          }
+        },
+        {
+          "requests_per_second": 120.642,
+          "latency_ms": {
+            "samples": 743,
+            "p50": 248.38,
+            "p95": 418.708,
+            "max": 655.885
+          },
+          "errors": {},
+          "jobs_stored": 901,
+          "resources": {
+            "api": {
+              "cpu_cores": 1.04,
+              "peak_memory_mib": 81.8
+            },
+            "database": {
+              "cpu_cores": 0.232,
+              "peak_memory_mib": 53.3
+            }
+          },
+          "machine": {
+            "cpu_cores": 2.24,
+            "clock_mhz": 2665
+          }
+        }
+      ]
+    },
+    "submission_32_clients_2_api": {
+      "summary": "POST /jobs from 32 clients to 2 API process(es)",
+      "parameters": {
+        "clients": 32,
+        "processes": 2
+      },
+      "headline": {
+        "name": "requests_per_second",
+        "unit": "requests/s",
+        "median": 190.95,
+        "min": 189.74,
+        "max": 193.68,
+        "repeats": [
+          190.95,
+          189.74,
+          193.68
+        ]
+      },
+      "pooled": {
+        "latency_ms": {
+          "samples": 3499,
+          "p50": 161.251,
+          "p95": 208.922,
+          "p99": 440.785,
+          "max": 988.867
+        }
+      },
+      "repeats": [
+        {
+          "requests_per_second": 190.952,
+          "latency_ms": {
+            "samples": 1162,
+            "p50": 160.002,
+            "p95": 253.649,
+            "p99": 569.534,
+            "max": 988.867
+          },
+          "errors": {},
+          "jobs_stored": 1369,
+          "resources": {
+            "api": {
+              "cpu_cores": 2.03,
+              "peak_memory_mib": 152.7
+            },
+            "database": {
+              "cpu_cores": 0.454,
+              "peak_memory_mib": 66.6
+            }
+          },
+          "machine": {
+            "cpu_cores": 3.5,
+            "clock_mhz": 2336
+          }
+        },
+        {
+          "requests_per_second": 189.736,
+          "latency_ms": {
+            "samples": 1158,
+            "p50": 163.359,
+            "p95": 204.198,
+            "p99": 284.378,
+            "max": 498.714
+          },
+          "errors": {},
+          "jobs_stored": 1368,
+          "resources": {
+            "api": {
+              "cpu_cores": 2.056,
+              "peak_memory_mib": 152.8
+            },
+            "database": {
+              "cpu_cores": 0.445,
+              "peak_memory_mib": 66.7
+            }
+          },
+          "machine": {
+            "cpu_cores": 3.65,
+            "clock_mhz": 2354
+          }
+        },
+        {
+          "requests_per_second": 193.685,
+          "latency_ms": {
+            "samples": 1179,
+            "p50": 160.517,
+            "p95": 202.661,
+            "p99": 411.942,
+            "max": 830.416
+          },
+          "errors": {},
+          "jobs_stored": 1389,
+          "resources": {
+            "api": {
+              "cpu_cores": 2.048,
+              "peak_memory_mib": 152.9
+            },
+            "database": {
+              "cpu_cores": 0.449,
+              "peak_memory_mib": 66.6
+            }
+          },
+          "machine": {
+            "cpu_cores": 3.56,
+            "clock_mhz": 2343
+          }
+        }
+      ]
+    },
+    "execution_minimal_1_workers": {
+      "summary": "backlog of minimal jobs, 1 worker(s) with 4 slots",
+      "parameters": {
+        "work": {
+          "task": "demo.echo@1",
+          "input": {
+            "message": "hello"
+          }
+        },
+        "workers": 1,
+        "backlog": 10000
+      },
+      "headline": {
+        "name": "attempts_per_second",
+        "unit": "attempts/s",
+        "median": 87.49,
+        "min": 84.39,
+        "max": 87.5,
+        "repeats": [
+          87.5,
+          84.39,
+          87.49
+        ]
+      },
+      "pooled": {
+        "attempt_ms": {
+          "samples": 2594,
+          "p50": 27.688,
+          "p95": 36.512,
+          "p99": 40.89,
+          "max": 61.266
+        }
+      },
+      "repeats": [
+        {
+          "attempts_per_second": 87.495,
+          "attempt_ms": {
+            "samples": 875,
+            "p50": 27.577,
+            "p95": 35.723,
+            "max": 45.074
+          },
+          "slots_occupied": 0.612,
+          "resources": {
+            "workers": {
+              "cpu_cores": 1.751,
+              "peak_memory_mib": 96.7
+            },
+            "database": {
+              "cpu_cores": 0.462,
+              "peak_memory_mib": 61.7
+            }
+          },
+          "machine": {
+            "cpu_cores": 2.55,
+            "clock_mhz": 2563
+          }
+        },
+        {
+          "attempts_per_second": 84.392,
+          "attempt_ms": {
+            "samples": 844,
+            "p50": 28.17,
+            "p95": 37.685,
+            "max": 61.266
+          },
+          "slots_occupied": 0.611,
+          "resources": {
+            "workers": {
+              "cpu_cores": 1.735,
+              "peak_memory_mib": 92.8
+            },
+            "database": {
+              "cpu_cores": 0.461,
+              "peak_memory_mib": 65.0
+            }
+          },
+          "machine": {
+            "cpu_cores": 2.72,
+            "clock_mhz": 2542
+          }
+        },
+        {
+          "attempts_per_second": 87.494,
+          "attempt_ms": {
+            "samples": 875,
+            "p50": 27.319,
+            "p95": 35.865,
+            "max": 57.678
+          },
+          "slots_occupied": 0.611,
+          "resources": {
+            "workers": {
+              "cpu_cores": 1.759,
+              "peak_memory_mib": 92.7
+            },
+            "database": {
+              "cpu_cores": 0.473,
+              "peak_memory_mib": 65.1
+            }
+          },
+          "machine": {
+            "cpu_cores": 2.58,
+            "clock_mhz": 2563
+          }
+        }
+      ]
+    },
+    "execution_minimal_2_workers": {
+      "summary": "backlog of minimal jobs, 2 worker(s) with 4 slots",
+      "parameters": {
+        "work": {
+          "task": "demo.echo@1",
+          "input": {
+            "message": "hello"
+          }
+        },
+        "workers": 2,
+        "backlog": 10000
+      },
+      "headline": {
+        "name": "attempts_per_second",
+        "unit": "attempts/s",
+        "median": 121.28,
+        "min": 108.89,
+        "max": 121.39,
+        "repeats": [
+          108.89,
+          121.39,
+          121.28
+        ]
+      },
+      "pooled": {
+        "attempt_ms": {
+          "samples": 3516,
+          "p50": 39.582,
+          "p95": 53.139,
+          "p99": 66.527,
+          "max": 105.842
+        }
+      },
+      "repeats": [
+        {
+          "attempts_per_second": 108.892,
+          "attempt_ms": {
+            "samples": 1089,
+            "p50": 42.184,
+            "p95": 61.714,
+            "p99": 76.758,
+            "max": 105.842
+          },
+          "slots_occupied": 0.597,
+          "resources": {
+            "workers": {
+              "cpu_cores": 3.265,
+              "peak_memory_mib": 173.7
+            },
+            "database": {
+              "cpu_cores": 0.815,
+              "peak_memory_mib": 78.2
+            }
+          },
+          "machine": {
+            "cpu_cores": 5.36,
+            "clock_mhz": 2121
+          }
+        },
+        {
+          "attempts_per_second": 121.391,
+          "attempt_ms": {
+            "samples": 1214,
+            "p50": 38.762,
+            "p95": 49.984,
+            "p99": 54.521,
+            "max": 60.994
+          },
+          "slots_occupied": 0.6,
+          "resources": {
+            "workers": {
+              "cpu_cores": 3.423,
+              "peak_memory_mib": 174.2
+            },
+            "database": {
+              "cpu_cores": 0.853,
+              "peak_memory_mib": 75.4
+            }
+          },
+          "machine": {
+            "cpu_cores": 4.77,
+            "clock_mhz": 2200
+          }
+        },
+        {
+          "attempts_per_second": 121.28,
+          "attempt_ms": {
+            "samples": 1213,
+            "p50": 38.605,
+            "p95": 49.568,
+            "p99": 54.658,
+            "max": 81.471
+          },
+          "slots_occupied": 0.596,
+          "resources": {
+            "workers": {
+              "cpu_cores": 3.409,
+              "peak_memory_mib": 174.3
+            },
+            "database": {
+              "cpu_cores": 0.9,
+              "peak_memory_mib": 75.2
+            }
+          },
+          "machine": {
+            "cpu_cores": 4.78,
+            "clock_mhz": 2200
+          }
+        }
+      ]
+    },
+    "execution_minimal_4_workers": {
+      "summary": "backlog of minimal jobs, 4 worker(s) with 4 slots",
+      "parameters": {
+        "work": {
+          "task": "demo.echo@1",
+          "input": {
+            "message": "hello"
+          }
+        },
+        "workers": 4,
+        "backlog": 10000
+      },
+      "headline": {
+        "name": "attempts_per_second",
+        "unit": "attempts/s",
+        "median": 140.16,
+        "min": 134.28,
+        "max": 142.46,
+        "repeats": [
+          140.16,
+          134.28,
+          142.46
+        ]
+      },
+      "pooled": {
+        "attempt_ms": {
+          "samples": 4170,
+          "p50": 65.353,
+          "p95": 89.467,
+          "p99": 104.96,
+          "max": 143.494
+        }
+      },
+      "repeats": [
+        {
+          "attempts_per_second": 140.163,
+          "attempt_ms": {
+            "samples": 1402,
+            "p50": 65.01,
+            "p95": 87.896,
+            "p99": 101.064,
+            "max": 128.271
+          },
+          "slots_occupied": 0.584,
+          "resources": {
+            "workers": {
+              "cpu_cores": 5.201,
+              "peak_memory_mib": 324.4
+            },
+            "database": {
+              "cpu_cores": 1.32,
+              "peak_memory_mib": 107.0
+            }
+          },
+          "machine": {
+            "cpu_cores": 7.33,
+            "clock_mhz": 1995
+          }
+        },
+        {
+          "attempts_per_second": 134.281,
+          "attempt_ms": {
+            "samples": 1343,
+            "p50": 67.192,
+            "p95": 97.494,
+            "p99": 112.596,
+            "max": 143.494
+          },
+          "slots_occupied": 0.584,
+          "resources": {
+            "workers": {
+              "cpu_cores": 4.966,
+              "peak_memory_mib": 332.4
+            },
+            "database": {
+              "cpu_cores": 1.251,
+              "peak_memory_mib": 104.0
+            }
+          },
+          "machine": {
+            "cpu_cores": 7.39,
+            "clock_mhz": 1995
+          }
+        },
+        {
+          "attempts_per_second": 142.462,
+          "attempt_ms": {
+            "samples": 1425,
+            "p50": 64.277,
+            "p95": 85.274,
+            "p99": 94.87,
+            "max": 132.419
+          },
+          "slots_occupied": 0.58,
+          "resources": {
+            "workers": {
+              "cpu_cores": 5.251,
+              "peak_memory_mib": 335.1
+            },
+            "database": {
+              "cpu_cores": 1.325,
+              "peak_memory_mib": 107.0
+            }
+          },
+          "machine": {
+            "cpu_cores": 7.28,
+            "clock_mhz": 2000
+          }
+        }
+      ]
+    },
+    "execution_minimal_8_workers": {
+      "summary": "backlog of minimal jobs, 8 worker(s) with 4 slots",
+      "parameters": {
+        "work": {
+          "task": "demo.echo@1",
+          "input": {
+            "message": "hello"
+          }
+        },
+        "workers": 8,
+        "backlog": 10000
+      },
+      "headline": {
+        "name": "attempts_per_second",
+        "unit": "attempts/s",
+        "median": 140.18,
+        "min": 133.12,
+        "max": 143.02,
+        "repeats": [
+          143.02,
+          140.18,
+          133.12
+        ]
+      },
+      "pooled": {
+        "attempt_ms": {
+          "samples": 4165,
+          "p50": 137.479,
+          "p95": 194.428,
+          "p99": 223.311,
+          "max": 313.219
+        }
+      },
+      "repeats": [
+        {
+          "attempts_per_second": 143.023,
+          "attempt_ms": {
+            "samples": 1431,
+            "p50": 134.757,
+            "p95": 185.199,
+            "p99": 209.231,
+            "max": 313.219
+          },
+          "slots_occupied": 0.614,
+          "resources": {
+            "workers": {
+              "cpu_cores": 5.756,
+              "peak_memory_mib": 648.0
+            },
+            "database": {
+              "cpu_cores": 1.362,
+              "peak_memory_mib": 165.4
+            }
+          },
+          "machine": {
+            "cpu_cores": 7.91,
+            "clock_mhz": 1951
+          }
+        },
+        {
+          "attempts_per_second": 140.181,
+          "attempt_ms": {
+            "samples": 1402,
+            "p50": 137.902,
+            "p95": 189.997,
+            "p99": 212.469,
+            "max": 286.585
+          },
+          "slots_occupied": 0.613,
+          "resources": {
+            "workers": {
+              "cpu_cores": 5.648,
+              "peak_memory_mib": 645.1
+            },
+            "database": {
+              "cpu_cores": 1.341,
+              "peak_memory_mib": 168.2
+            }
+          },
+          "machine": {
+            "cpu_cores": 7.95,
+            "clock_mhz": 1929
+          }
+        },
+        {
+          "attempts_per_second": 133.122,
+          "attempt_ms": {
+            "samples": 1332,
+            "p50": 140.126,
+            "p95": 209.511,
+            "p99": 248.424,
+            "max": 299.309
+          },
+          "slots_occupied": 0.603,
+          "resources": {
+            "workers": {
+              "cpu_cores": 5.301,
+              "peak_memory_mib": 639.9
+            },
+            "database": {
+              "cpu_cores": 1.285,
+              "peak_memory_mib": 155.5
+            }
+          },
+          "machine": {
+            "cpu_cores": 7.95,
+            "clock_mhz": 2017
+          }
+        }
+      ]
+    },
+    "execution_50ms": {
+      "summary": "backlog of jobs that sleep 50 ms, 4 workers with 4 slots",
+      "parameters": {
+        "work": {
+          "task": "demo.sleep@1",
+          "input": {
+            "seconds": 0.05
+          }
+        },
+        "workers": 4,
+        "backlog": 10000
+      },
+      "headline": {
+        "name": "attempts_per_second",
+        "unit": "attempts/s",
+        "median": 130.65,
+        "min": 123.19,
+        "max": 132.49,
+        "repeats": [
+          130.65,
+          132.49,
+          123.19
+        ]
+      },
+      "pooled": {
+        "attempt_ms": {
+          "samples": 3864,
+          "p50": 96.684,
+          "p95": 114.618,
+          "p99": 127.504,
+          "max": 172.657
+        }
+      },
+      "repeats": [
+        {
+          "attempts_per_second": 130.65,
+          "attempt_ms": {
+            "samples": 1307,
+            "p50": 96.263,
+            "p95": 109.876,
+            "p99": 118.371,
+            "max": 130.824
+          },
+          "slots_occupied": 0.796,
+          "resources": {
+            "workers": {
+              "cpu_cores": 4.829,
+              "peak_memory_mib": 340.7
+            },
+            "database": {
+              "cpu_cores": 1.256,
+              "peak_memory_mib": 101.0
+            }
+          },
+          "machine": {
+            "cpu_cores": 6.74,
+            "clock_mhz": 2020
+          }
+        },
+        {
+          "attempts_per_second": 132.487,
+          "attempt_ms": {
+            "samples": 1325,
+            "p50": 95.641,
+            "p95": 107.377,
+            "p99": 117.842,
+            "max": 138.536
+          },
+          "slots_occupied": 0.8,
+          "resources": {
+            "workers": {
+              "cpu_cores": 4.878,
+              "peak_memory_mib": 337.0
+            },
+            "database": {
+              "cpu_cores": 1.263,
+              "peak_memory_mib": 100.9
+            }
+          },
+          "machine": {
+            "cpu_cores": 6.68,
+            "clock_mhz": 2042
+          }
+        },
+        {
+          "attempts_per_second": 123.187,
+          "attempt_ms": {
+            "samples": 1232,
+            "p50": 99.006,
+            "p95": 123.727,
+            "p99": 136.083,
+            "max": 172.657
+          },
+          "slots_occupied": 0.786,
+          "resources": {
+            "workers": {
+              "cpu_cores": 4.618,
+              "peak_memory_mib": 348.4
+            },
+            "database": {
+              "cpu_cores": 1.185,
+              "peak_memory_mib": 101.1
+            }
+          },
+          "machine": {
+            "cpu_cores": 6.9,
+            "clock_mhz": 2001
+          }
+        }
+      ]
+    },
+    "execution_1s": {
+      "summary": "backlog of jobs that sleep 1 s, 4 workers with 4 slots",
+      "parameters": {
+        "work": {
+          "task": "demo.sleep@1",
+          "input": {
+            "seconds": 1
+          }
+        },
+        "workers": 4,
+        "backlog": 1000
+      },
+      "headline": {
+        "name": "attempts_per_second",
+        "unit": "attempts/s",
+        "median": 14.6,
+        "min": 14.4,
+        "max": 15.0,
+        "repeats": [
+          14.4,
+          14.6,
+          15.0
+        ]
+      },
+      "pooled": {
+        "attempt_ms": {
+          "samples": 440,
+          "p50": 1043.707,
+          "p95": 1063.037,
+          "max": 1070.023
+        }
+      },
+      "repeats": [
+        {
+          "attempts_per_second": 14.399,
+          "attempt_ms": {
+            "samples": 144,
+            "p50": 1042.164,
+            "max": 1068.796
+          },
+          "slots_occupied": 0.977,
+          "resources": {
+            "workers": {
+              "cpu_cores": 0.506,
+              "peak_memory_mib": 388.0
+            },
+            "database": {
+              "cpu_cores": 0.164,
+              "peak_memory_mib": 98.7
+            }
+          },
+          "machine": {
+            "cpu_cores": 1.0,
+            "clock_mhz": 1233
+          }
+        },
+        {
+          "attempts_per_second": 14.598,
+          "attempt_ms": {
+            "samples": 146,
+            "p50": 1047.636,
+            "max": 1068.653
+          },
+          "slots_occupied": 0.973,
+          "resources": {
+            "workers": {
+              "cpu_cores": 0.468,
+              "peak_memory_mib": 388.3
+            },
+            "database": {
+              "cpu_cores": 0.13,
+              "peak_memory_mib": 98.1
+            }
+          },
+          "machine": {
+            "cpu_cores": 0.95,
+            "clock_mhz": 1368
+          }
+        },
+        {
+          "attempts_per_second": 14.999,
+          "attempt_ms": {
+            "samples": 150,
+            "p50": 1042.317,
+            "max": 1070.023
+          },
+          "slots_occupied": 0.973,
+          "resources": {
+            "workers": {
+              "cpu_cores": 0.516,
+              "peak_memory_mib": 387.6
+            },
+            "database": {
+              "cpu_cores": 0.159,
+              "peak_memory_mib": 98.4
+            }
+          },
+          "machine": {
+            "cpu_cores": 1.03,
+            "clock_mhz": 1493
+          }
+        }
+      ]
+    },
+    "execution_deep_backlog": {
+      "summary": "300,000 waiting minimal jobs, 4 workers with 4 slots",
+      "parameters": {
+        "work": {
+          "task": "demo.echo@1",
+          "input": {
+            "message": "hello"
+          }
+        },
+        "workers": 4,
+        "backlog": 300000
+      },
+      "headline": {
+        "name": "attempts_per_second",
+        "unit": "attempts/s",
+        "median": 139.38,
+        "min": 130.48,
+        "max": 142.24,
+        "repeats": [
+          142.24,
+          130.48,
+          139.38
+        ]
+      },
+      "pooled": {
+        "attempt_ms": {
+          "samples": 4122,
+          "p50": 65.625,
+          "p95": 92.429,
+          "p99": 112.857,
+          "max": 151.003
+        }
+      },
+      "repeats": [
+        {
+          "attempts_per_second": 142.238,
+          "attempt_ms": {
+            "samples": 1423,
+            "p50": 64.514,
+            "p95": 84.005,
+            "p99": 94.766,
+            "max": 130.931
+          },
+          "slots_occupied": 0.579,
+          "resources": {
+            "workers": {
+              "cpu_cores": 5.233,
+              "peak_memory_mib": 332.6
+            },
+            "database": {
+              "cpu_cores": 1.331,
+              "peak_memory_mib": 209.8
+            }
+          },
+          "machine": {
+            "cpu_cores": 7.26,
+            "clock_mhz": 2000
+          }
+        },
+        {
+          "attempts_per_second": 130.484,
+          "attempt_ms": {
+            "samples": 1305,
+            "p50": 68.439,
+            "p95": 103.768,
+            "p99": 119.544,
+            "max": 151.003
+          },
+          "slots_occupied": 0.583,
+          "resources": {
+            "workers": {
+              "cpu_cores": 4.888,
+              "peak_memory_mib": 332.6
+            },
+            "database": {
+              "cpu_cores": 1.227,
+              "peak_memory_mib": 203.7
+            }
+          },
+          "machine": {
+            "cpu_cores": 7.4,
+            "clock_mhz": 1963
+          }
+        },
+        {
+          "attempts_per_second": 139.384,
+          "attempt_ms": {
+            "samples": 1394,
+            "p50": 64.778,
+            "p95": 87.077,
+            "p99": 105.127,
+            "max": 132.622
+          },
+          "slots_occupied": 0.579,
+          "resources": {
+            "workers": {
+              "cpu_cores": 5.16,
+              "peak_memory_mib": 332.6
+            },
+            "database": {
+              "cpu_cores": 1.312,
+              "peak_memory_mib": 206.7
+            }
+          },
+          "machine": {
+            "cpu_cores": 7.3,
+            "clock_mhz": 1979
+          }
+        }
+      ]
+    },
+    "execution_long_history": {
+      "summary": "minimal jobs next to 300,000 finished ones, 4 workers with 4 slots",
+      "parameters": {
+        "work": {
+          "task": "demo.echo@1",
+          "input": {
+            "message": "hello"
+          }
+        },
+        "workers": 4,
+        "backlog": 10000,
+        "history": 300000
+      },
+      "headline": {
+        "name": "attempts_per_second",
+        "unit": "attempts/s",
+        "median": 132.69,
+        "min": 122.61,
+        "max": 138.23,
+        "repeats": [
+          138.23,
+          122.61,
+          132.69
+        ]
+      },
+      "pooled": {
+        "attempt_ms": {
+          "samples": 3937,
+          "p50": 65.965,
+          "p95": 101.632,
+          "p99": 139.236,
+          "max": 367.724
+        }
+      },
+      "repeats": [
+        {
+          "attempts_per_second": 138.228,
+          "attempt_ms": {
+            "samples": 1383,
+            "p50": 63.352,
+            "p95": 85.067,
+            "p99": 111.108,
+            "max": 367.724
+          },
+          "slots_occupied": 0.572,
+          "resources": {
+            "workers": {
+              "cpu_cores": 4.98,
+              "peak_memory_mib": 333.1
+            },
+            "database": {
+              "cpu_cores": 1.196,
+              "peak_memory_mib": 212.1
+            }
+          },
+          "machine": {
+            "cpu_cores": 6.96,
+            "clock_mhz": 2029
+          }
+        },
+        {
+          "attempts_per_second": 122.614,
+          "attempt_ms": {
+            "samples": 1227,
+            "p50": 69.235,
+            "p95": 118.443,
+            "p99": 165.685,
+            "max": 245.377
+          },
+          "slots_occupied": 0.575,
+          "resources": {
+            "workers": {
+              "cpu_cores": 4.605,
+              "peak_memory_mib": 332.8
+            },
+            "database": {
+              "cpu_cores": 1.128,
+              "peak_memory_mib": 221.0
+            }
+          },
+          "machine": {
+            "cpu_cores": 7.37,
+            "clock_mhz": 1984
+          }
+        },
+        {
+          "attempts_per_second": 132.689,
+          "attempt_ms": {
+            "samples": 1327,
+            "p50": 67.759,
+            "p95": 98.064,
+            "p99": 119.154,
+            "max": 133.568
+          },
+          "slots_occupied": 0.58,
+          "resources": {
+            "workers": {
+              "cpu_cores": 4.933,
+              "peak_memory_mib": 324.6
+            },
+            "database": {
+              "cpu_cores": 1.187,
+              "peak_memory_mib": 212.2
+            }
+          },
+          "machine": {
+            "cpu_cores": 7.42,
+            "clock_mhz": 1963
+          }
+        }
+      ]
+    },
+    "steady_20_per_second": {
+      "summary": "20 submissions/s through the API, 2 workers",
+      "parameters": {
+        "rate": 20,
+        "seconds": 55,
+        "workers": 2
+      },
+      "headline": {
+        "name": "completions_per_second",
+        "unit": "jobs/s",
+        "median": 19.62,
+        "min": 19.62,
+        "max": 19.62,
+        "repeats": [
+          19.62,
+          19.62,
+          19.62
+        ]
+      },
+      "pooled": {
+        "queue_wait_ms": {
+          "samples": 3237,
+          "p50": 78.556,
+          "p95": 216.633,
+          "p99": 285.769,
+          "max": 475.459
+        },
+        "end_to_end_ms": {
+          "samples": 3237,
+          "p50": 119.916,
+          "p95": 268.637,
+          "p99": 335.842,
+          "max": 542.745
+        },
+        "submission_ms": {
+          "samples": 3237,
+          "p50": 21.592,
+          "p95": 52.845,
+          "p99": 65.827,
+          "max": 147.404
+        }
+      },
+      "repeats": [
+        {
+          "completions_per_second": 19.618,
+          "queue_wait_ms": {
+            "samples": 1079,
+            "p50": 71.161,
+            "p95": 203.935,
+            "p99": 255.216,
+            "max": 452.525
+          },
+          "end_to_end_ms": {
+            "samples": 1079,
+            "p50": 112.259,
+            "p95": 260.755,
+            "p99": 312.259,
+            "max": 487.439
+          },
+          "submission_ms": {
+            "samples": 1079,
+            "p50": 21.896,
+            "p95": 52.646,
+            "p99": 81.722,
+            "max": 147.404
+          },
+          "errors": {},
+          "completions_per_30s": [
+            597,
+            482
+          ],
+          "resources": {
+            "api": {
+              "cpu_cores": 0.278,
+              "peak_memory_mib": 71.9
+            },
+            "workers": {
+              "cpu_cores": 0.503,
+              "peak_memory_mib": 169.1
+            },
+            "maintenance": {
+              "cpu_cores": 0.007,
+              "peak_memory_mib": 54.8
+            },
+            "database": {
+              "cpu_cores": 0.16,
+              "peak_memory_mib": 193.5
+            }
+          },
+          "machine": {
+            "cpu_cores": 1.49,
+            "clock_mhz": 1946
+          }
+        },
+        {
+          "completions_per_second": 19.618,
+          "queue_wait_ms": {
+            "samples": 1079,
+            "p50": 83.189,
+            "p95": 250.82,
+            "p99": 373.114,
+            "max": 475.459
+          },
+          "end_to_end_ms": {
+            "samples": 1079,
+            "p50": 125.283,
+            "p95": 303.686,
+            "p99": 446.499,
+            "max": 542.745
+          },
+          "submission_ms": {
+            "samples": 1079,
+            "p50": 20.918,
+            "p95": 51.964,
+            "p99": 67.29,
+            "max": 97.069
+          },
+          "errors": {},
+          "completions_per_30s": [
+            596,
+            483
+          ],
+          "resources": {
+            "api": {
+              "cpu_cores": 0.279,
+              "peak_memory_mib": 71.9
+            },
+            "workers": {
+              "cpu_cores": 0.493,
+              "peak_memory_mib": 169.1
+            },
+            "maintenance": {
+              "cpu_cores": 0.006,
+              "peak_memory_mib": 54.8
+            },
+            "database": {
+              "cpu_cores": 0.165,
+              "peak_memory_mib": 193.3
+            }
+          },
+          "machine": {
+            "cpu_cores": 1.47,
+            "clock_mhz": 1946
+          }
+        },
+        {
+          "completions_per_second": 19.618,
+          "queue_wait_ms": {
+            "samples": 1079,
+            "p50": 79.992,
+            "p95": 204.449,
+            "p99": 242.894,
+            "max": 274.401
+          },
+          "end_to_end_ms": {
+            "samples": 1079,
+            "p50": 123.52,
+            "p95": 260.403,
+            "p99": 295.993,
+            "max": 347.731
+          },
+          "submission_ms": {
+            "samples": 1079,
+            "p50": 21.905,
+            "p95": 54.091,
+            "p99": 62.636,
+            "max": 82.369
+          },
+          "errors": {},
+          "completions_per_30s": [
+            596,
+            483
+          ],
+          "resources": {
+            "api": {
+              "cpu_cores": 0.28,
+              "peak_memory_mib": 71.9
+            },
+            "workers": {
+              "cpu_cores": 0.514,
+              "peak_memory_mib": 169.0
+            },
+            "maintenance": {
+              "cpu_cores": 0.007,
+              "peak_memory_mib": 54.9
+            },
+            "database": {
+              "cpu_cores": 0.161,
+              "peak_memory_mib": 190.8
+            }
+          },
+          "machine": {
+            "cpu_cores": 1.47,
+            "clock_mhz": 1925
+          }
+        }
+      ]
+    },
+    "sustained_5_minutes": {
+      "summary": "20 submissions/s for five minutes, 2 workers",
+      "parameters": {
+        "rate": 20,
+        "seconds": 300,
+        "workers": 2
+      },
+      "headline": {
+        "name": "completions_per_second",
+        "unit": "jobs/s",
+        "median": 19.92,
+        "min": 19.92,
+        "max": 19.92,
+        "repeats": [
+          19.92
+        ]
+      },
+      "pooled": {
+        "queue_wait_ms": {
+          "samples": 5975,
+          "p50": 79.351,
+          "p95": 206.628,
+          "p99": 270.287,
+          "max": 457.603
+        },
+        "end_to_end_ms": {
+          "samples": 5975,
+          "p50": 122.184,
+          "p95": 259.594,
+          "p99": 324.122,
+          "max": 483.502
+        },
+        "submission_ms": {
+          "samples": 5975,
+          "p50": 21.185,
+          "p95": 53.491,
+          "p99": 66.561,
+          "max": 158.206
+        }
+      },
+      "repeats": [
+        {
+          "completions_per_second": 19.917,
+          "queue_wait_ms": {
+            "samples": 5975,
+            "p50": 79.351,
+            "p95": 206.628,
+            "p99": 270.287,
+            "max": 457.603
+          },
+          "end_to_end_ms": {
+            "samples": 5975,
+            "p50": 122.184,
+            "p95": 259.594,
+            "p99": 324.122,
+            "max": 483.502
+          },
+          "submission_ms": {
+            "samples": 5975,
+            "p50": 21.185,
+            "p95": 53.491,
+            "p99": 66.561,
+            "max": 158.206
+          },
+          "errors": {},
+          "completions_per_30s": [
+            597,
+            581,
+            607,
+            599,
+            583,
+            610,
+            571,
+            623,
+            590,
+            611,
+            3
+          ],
+          "resources": {
+            "api": {
+              "cpu_cores": 0.279,
+              "peak_memory_mib": 72.3
+            },
+            "workers": {
+              "cpu_cores": 0.507,
+              "peak_memory_mib": 169.4
+            },
+            "maintenance": {
+              "cpu_cores": 0.006,
+              "peak_memory_mib": 54.9
+            },
+            "database": {
+              "cpu_cores": 0.157,
+              "peak_memory_mib": 196.8
+            }
+          },
+          "machine": {
+            "cpu_cores": 1.47,
+            "clock_mhz": 1951
+          }
+        }
+      ]
+    },
+    "mixed_priorities": {
+      "summary": "1,500 waiting jobs of three priorities, 2 workers",
+      "parameters": {
+        "jobs": 1500,
+        "workers": 2
+      },
+      "headline": {
+        "name": "jobs_per_second",
+        "unit": "jobs/s",
+        "median": 121.26,
+        "min": 115.29,
+        "max": 124.86,
+        "repeats": [
+          121.26,
+          124.86,
+          115.29
+        ]
+      },
+      "pooled": {
+        "started_ms": {
+          "0": {
+            "samples": 1500,
+            "p50": 10507.85,
+            "p95": 12412.154,
+            "p99": 12883.444,
+            "max": 13010.895
+          },
+          "50": {
+            "samples": 1500,
+            "p50": 6511.071,
+            "p95": 8498.347,
+            "p99": 8967.454,
+            "max": 9085.687
+          },
+          "100": {
+            "samples": 1500,
+            "p50": 2294.841,
+            "p95": 4186.439,
+            "p99": 4438.382,
+            "max": 4522.717
+          }
+        }
+      },
+      "repeats": [
+        {
+          "jobs_per_second": 121.257,
+          "started_ms": {
+            "0": {
+              "samples": 500,
+              "p50": 10407.767,
+              "p95": 12162.427,
+              "max": 12370.394
+            },
+            "50": {
+              "samples": 500,
+              "p50": 6497.365,
+              "p95": 8283.725,
+              "max": 8470.766
+            },
+            "100": {
+              "samples": 500,
+              "p50": 2473.392,
+              "p95": 4330.004,
+              "max": 4522.717
+            }
+          },
+          "started_before_a_more_urgent_job": 0
+        },
+        {
+          "jobs_per_second": 124.862,
+          "started_ms": {
+            "0": {
+              "samples": 500,
+              "p50": 10070.187,
+              "p95": 11828.458,
+              "max": 12013.219
+            },
+            "50": {
+              "samples": 500,
+              "p50": 6117.586,
+              "p95": 7873.703,
+              "max": 8067.665
+            },
+            "100": {
+              "samples": 500,
+              "p50": 2161.919,
+              "p95": 3921.963,
+              "max": 4134.286
+            }
+          },
+          "started_before_a_more_urgent_job": 0
+        },
+        {
+          "jobs_per_second": 115.288,
+          "started_ms": {
+            "0": {
+              "samples": 500,
+              "p50": 11043.432,
+              "p95": 12814.229,
+              "max": 13010.895
+            },
+            "50": {
+              "samples": 500,
+              "p50": 7037.634,
+              "p95": 8887.373,
+              "max": 9085.687
+            },
+            "100": {
+              "samples": 500,
+              "p50": 2239.709,
+              "p95": 4223.577,
+              "max": 4480.614
+            }
+          },
+          "started_before_a_more_urgent_job": 0
+        }
+      ]
+    },
+    "retry_heavy": {
+      "summary": "500 jobs that need three attempts each, 2 workers",
+      "parameters": {
+        "jobs": 500,
+        "workers": 2
+      },
+      "headline": {
+        "name": "attempts_per_second",
+        "unit": "attempts/s",
+        "median": 117.98,
+        "min": 114.95,
+        "max": 117.99,
+        "repeats": [
+          117.98,
+          114.95,
+          117.99
+        ]
+      },
+      "pooled": {},
+      "repeats": [
+        {
+          "attempts_per_second": 117.978,
+          "jobs_per_second": 39.326,
+          "attempts": 1500,
+          "attempts_per_job": [
+            3,
+            3
+          ],
+          "succeeded": 500
+        },
+        {
+          "attempts_per_second": 114.955,
+          "jobs_per_second": 38.318,
+          "attempts": 1500,
+          "attempts_per_job": [
+            3,
+            3
+          ],
+          "succeeded": 500
+        },
+        {
+          "attempts_per_second": 117.993,
+          "jobs_per_second": 39.331,
+          "attempts": 1500,
+          "attempts_per_job": [
+            3,
+            3
+          ],
+          "succeeded": 500
+        }
+      ]
+    },
+    "delayed": {
+      "summary": "400 jobs that fall due over 20 s, 2 workers",
+      "parameters": {
+        "jobs": 400,
+        "within_seconds": 20,
+        "workers": 2
+      },
+      "headline": {
+        "name": "median_lateness_ms",
+        "unit": "ms",
+        "median": 68.63,
+        "min": 64.53,
+        "max": 72.07,
+        "repeats": [
+          64.53,
+          72.07,
+          68.63
+        ]
+      },
+      "pooled": {
+        "lateness_ms": {
+          "samples": 1200,
+          "p50": 68.297,
+          "p95": 188.308,
+          "p99": 249.168,
+          "max": 384.449
+        }
+      },
+      "repeats": [
+        {
+          "median_lateness_ms": 64.532,
+          "lateness_ms": {
+            "samples": 400,
+            "p50": 64.231,
+            "p95": 180.172,
+            "max": 259.571
+          },
+          "started_early": 0
+        },
+        {
+          "median_lateness_ms": 72.068,
+          "lateness_ms": {
+            "samples": 400,
+            "p50": 71.672,
+            "p95": 197.177,
+            "max": 384.449
+          },
+          "started_early": 0
+        },
+        {
+          "median_lateness_ms": 68.633,
+          "lateness_ms": {
+            "samples": 400,
+            "p50": 68.328,
+            "p95": 187.767,
+            "max": 379.993
+          },
+          "started_early": 0
+        }
+      ]
+    },
+    "schedules": {
+      "summary": "100 schedules due at the same minute, 2 schedulers, 2 workers",
+      "parameters": {
+        "count": 100,
+        "workers": 2
+      },
+      "headline": {
+        "name": "median_submission_lateness_ms",
+        "unit": "ms",
+        "median": 861.62,
+        "min": 861.62,
+        "max": 861.62,
+        "repeats": [
+          861.62
+        ]
+      },
+      "pooled": {
+        "submission_lateness_ms": {
+          "samples": 200,
+          "p50": 339.426,
+          "p95": 861.619,
+          "max": 861.619
+        },
+        "start_lateness_ms": {
+          "samples": 200,
+          "p50": 2776.848,
+          "p95": 3662.562,
+          "max": 3741.113
+        }
+      },
+      "repeats": [
+        {
+          "median_submission_lateness_ms": 861.619,
+          "submission_lateness_ms": {
+            "samples": 200,
+            "p50": 339.426,
+            "p95": 861.619,
+            "max": 861.619
+          },
+          "start_lateness_ms": {
+            "samples": 200,
+            "p50": 2776.848,
+            "p95": 3662.562,
+            "max": 3741.113
+          },
+          "occurrences": 200,
+          "duplicate_occurrences": 0
+        }
+      ]
+    },
+    "workflow_fan_out": {
+      "summary": "one node, then 8 in parallel, then one; 2 clients, 2 workers",
+      "parameters": {
+        "shape": "fan_out",
+        "width": 8,
+        "workers": 2,
+        "clients": 2,
+        "seconds": 20
+      },
+      "headline": {
+        "name": "median_run_ms",
+        "unit": "ms",
+        "median": 4103.51,
+        "min": 4098.86,
+        "max": 4110.47,
+        "repeats": [
+          4103.51,
+          4110.47,
+          4098.86
+        ]
+      },
+      "pooled": {
+        "run_ms": {
+          "samples": 31,
+          "p50": 4098.86,
+          "max": 5122.93
+        }
+      },
+      "repeats": [
+        {
+          "median_run_ms": 4103.509,
+          "run_ms": {
+            "samples": 11,
+            "p50": 4103.509,
+            "max": 4221.697
+          },
+          "runs_per_second": 0.46,
+          "nodes_per_run": 10.0,
+          "succeeded": 11
+        },
+        {
+          "median_run_ms": 4110.467,
+          "run_ms": {
+            "samples": 10,
+            "p50": 4091.571,
+            "max": 5122.93
+          },
+          "runs_per_second": 0.444,
+          "nodes_per_run": 10.0,
+          "succeeded": 10
+        },
+        {
+          "median_run_ms": 4098.86,
+          "run_ms": {
+            "samples": 10,
+            "p50": 4094.26,
+            "max": 4800.82
+          },
+          "runs_per_second": 0.463,
+          "nodes_per_run": 10.0,
+          "succeeded": 10
+        }
+      ]
+    },
+    "workflow_fan_out_visited_often": {
+      "summary": "the same with TASKRAIL_RECONCILER_INTERVAL_SECONDS=0.25",
+      "parameters": {
+        "shape": "fan_out",
+        "width": 8,
+        "workers": 2,
+        "clients": 2,
+        "seconds": 20,
+        "reconciler_interval": 0.25
+      },
+      "headline": {
+        "name": "median_run_ms",
+        "unit": "ms",
+        "median": 1160.85,
+        "min": 1075.21,
+        "max": 1351.86,
+        "repeats": [
+          1351.86,
+          1160.85,
+          1075.21
+        ]
+      },
+      "pooled": {
+        "run_ms": {
+          "samples": 93,
+          "p50": 1157.835,
+          "max": 1809.42
+        }
+      },
+      "repeats": [
+        {
+          "median_run_ms": 1351.855,
+          "run_ms": {
+            "samples": 30,
+            "p50": 1343.263,
+            "max": 1699.68
+          },
+          "runs_per_second": 1.435,
+          "nodes_per_run": 10.0,
+          "succeeded": 30
+        },
+        {
+          "median_run_ms": 1160.848,
+          "run_ms": {
+            "samples": 31,
+            "p50": 1160.848,
+            "max": 1809.42
+          },
+          "runs_per_second": 1.488,
+          "nodes_per_run": 10.0,
+          "succeeded": 31
+        },
+        {
+          "median_run_ms": 1075.211,
+          "run_ms": {
+            "samples": 32,
+            "p50": 1062.838,
+            "max": 1707.1
+          },
+          "runs_per_second": 1.563,
+          "nodes_per_run": 10.0,
+          "succeeded": 32
+        }
+      ]
+    },
+    "waiting_runs_visited_every_second": {
+      "summary": "cost of 100 runs that wait for a worker, visited every 1 s",
+      "parameters": {
+        "runs": 100,
+        "reconciler_interval": 1,
+        "seconds": 10
+      },
+      "headline": {
+        "name": "cpu_cores",
+        "unit": "cores",
+        "median": 0.35,
+        "min": 0.35,
+        "max": 0.35,
+        "repeats": [
+          0.35
+        ]
+      },
+      "pooled": {},
+      "repeats": [
+        {
+          "cpu_cores": 0.35,
+          "resources": {
+            "api": {
+              "cpu_cores": 0.001,
+              "peak_memory_mib": 75.5
+            },
+            "maintenance": {
+              "cpu_cores": 0.283,
+              "peak_memory_mib": 59.8
+            },
+            "database": {
+              "cpu_cores": 0.067,
+              "peak_memory_mib": 158.5
+            }
+          },
+          "machine": {
+            "cpu_cores": 0.72,
+            "clock_mhz": 1868
+          }
+        }
+      ]
+    },
+    "waiting_runs_visited_often": {
+      "summary": "cost of 100 runs that wait for a worker, visited every 0.25 s",
+      "parameters": {
+        "runs": 100,
+        "reconciler_interval": 0.25,
+        "seconds": 10
+      },
+      "headline": {
+        "name": "cpu_cores",
+        "unit": "cores",
+        "median": 0.83,
+        "min": 0.83,
+        "max": 0.83,
+        "repeats": [
+          0.83
+        ]
+      },
+      "pooled": {},
+      "repeats": [
+        {
+          "cpu_cores": 0.831,
+          "resources": {
+            "api": {
+              "cpu_cores": 0.001,
+              "peak_memory_mib": 75.5
+            },
+            "maintenance": {
+              "cpu_cores": 0.674,
+              "peak_memory_mib": 60.0
+            },
+            "database": {
+              "cpu_cores": 0.157,
+              "peak_memory_mib": 158.5
+            }
+          },
+          "machine": {
+            "cpu_cores": 1.16,
+            "clock_mhz": 3356
+          }
+        }
+      ]
+    },
+    "workflow_chain": {
+      "summary": "5 nodes one after the other; 2 clients, 2 workers",
+      "parameters": {
+        "shape": "chain",
+        "width": 5,
+        "workers": 2,
+        "clients": 2,
+        "seconds": 20
+      },
+      "headline": {
+        "name": "median_run_ms",
+        "unit": "ms",
+        "median": 6262.53,
+        "min": 6227.22,
+        "max": 6291.44,
+        "repeats": [
+          6227.22,
+          6262.53,
+          6291.44
+        ]
+      },
+      "pooled": {
+        "run_ms": {
+          "samples": 24,
+          "p50": 6238.116,
+          "max": 7260.368
+        }
+      },
+      "repeats": [
+        {
+          "median_run_ms": 6227.225,
+          "run_ms": {
+            "samples": 8,
+            "p50": 6178.56,
+            "max": 6904.722
+          },
+          "runs_per_second": 0.311,
+          "nodes_per_run": 5.0,
+          "succeeded": 8
+        },
+        {
+          "median_run_ms": 6262.527,
+          "run_ms": {
+            "samples": 8,
+            "p50": 6238.116,
+            "max": 7260.368
+          },
+          "runs_per_second": 0.296,
+          "nodes_per_run": 5.0,
+          "succeeded": 8
+        },
+        {
+          "median_run_ms": 6291.443,
+          "run_ms": {
+            "samples": 8,
+            "p50": 6277.818,
+            "max": 6913.769
+          },
+          "runs_per_second": 0.309,
+          "nodes_per_run": 5.0,
+          "succeeded": 8
+        }
+      ]
+    },
+    "reads_300k_jobs": {
+      "summary": "requests of the dashboard on 300,000 finished jobs",
+      "parameters": {
+        "history": 300000
+      },
+      "headline": {
+        "name": "median_overview_ms",
+        "unit": "ms",
+        "median": 56.79,
+        "min": 56.79,
+        "max": 56.79,
+        "repeats": [
+          56.79
+        ]
+      },
+      "pooled": {
+        "latency_by_request_ms": {
+          "job list": {
+            "samples": 279,
+            "p50": 8.951,
+            "p95": 9.769,
+            "max": 11.102
+          },
+          "dead job list": {
+            "samples": 285,
+            "p50": 8.184,
+            "p95": 12.093,
+            "max": 20.783
+          },
+          "overview": {
+            "samples": 41,
+            "p50": 56.791,
+            "max": 77.754
+          },
+          "statistics, 1 hour": {
+            "samples": 169,
+            "p50": 14.719,
+            "max": 17.341
+          },
+          "statistics, 24 hours": {
+            "samples": 41,
+            "p50": 60.903,
+            "max": 64.181
+          },
+          "one job": {
+            "samples": 281,
+            "p50": 8.846,
+            "p95": 9.863,
+            "max": 15.308
+          }
+        }
+      },
+      "repeats": [
+        {
+          "median_overview_ms": 56.791,
+          "latency_by_request_ms": {
+            "job list": {
+              "samples": 279,
+              "p50": 8.951,
+              "p95": 9.769,
+              "max": 11.102
+            },
+            "dead job list": {
+              "samples": 285,
+              "p50": 8.184,
+              "p95": 12.093,
+              "max": 20.783
+            },
+            "overview": {
+              "samples": 41,
+              "p50": 56.791,
+              "max": 77.754
+            },
+            "statistics, 1 hour": {
+              "samples": 169,
+              "p50": 14.719,
+              "max": 17.341
+            },
+            "statistics, 24 hours": {
+              "samples": 41,
+              "p50": 60.903,
+              "max": 64.181
+            },
+            "one job": {
+              "samples": 281,
+              "p50": 8.846,
+              "p95": 9.863,
+              "max": 15.308
+            }
+          },
+          "database_mib": 424.052
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "name": "example.parallel_totals",
+  "version": 1,
+  "nodes": [
+    {
+      "id": "load",
+      "task_name": "demo.sum",
+      "task_version": 2,
+      "input": {"values": {"$ref": {"source": "run_input", "path": ["values"]}}}
+    },
+    {
+      "id": "double",
+      "task_name": "demo.sum",
+      "task_version": 2,
+      "depends_on": ["load"],
+      "input": {
+        "values": [
+          {"$ref": {"source": "node_output", "node": "load", "path": ["total"]}},
+          {"$ref": {"source": "node_output", "node": "load", "path": ["total"]}}
+        ]
+      }
+    },
+    {
+      "id": "pause",
+      "task_name": "demo.sleep",
+      "task_version": 1,
+      "depends_on": ["load"],
+      "input": {"seconds": {"$ref": {"source": "run_input", "path": ["pause_seconds"]}}}
+    },
+    {
+      "id": "combine",
+      "task_name": "demo.sum",
+      "task_version": 2,
+      "depends_on": ["double", "pause"],
+      "input": {
+        "values": [
+          {"$ref": {"source": "node_output", "node": "double", "path": ["total"]}},
+          {"$ref": {"source": "node_output", "node": "pause", "path": ["slept_seconds"]}}
+        ]
+      }
+    }
+  ]
+}

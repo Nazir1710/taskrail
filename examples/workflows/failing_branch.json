@@ -1,0 +1,42 @@
+{
+  "name": "example.failing_branch",
+  "version": 1,
+  "nodes": [
+    {
+      "id": "load",
+      "task_name": "demo.sum",
+      "task_version": 2,
+      "input": {"values": {"$ref": {"source": "run_input", "path": ["values"]}}}
+    },
+    {
+      "id": "check",
+      "task_name": "demo.fail",
+      "task_version": 2,
+      "depends_on": ["load"],
+      "input": {"$ref": {"source": "run_input", "path": ["check"]}},
+      "retry_initial_delay_seconds": 0.5,
+      "retry_max_delay_seconds": 1
+    },
+    {
+      "id": "after-check",
+      "task_name": "demo.sum",
+      "task_version": 2,
+      "depends_on": ["check"],
+      "input": {
+        "values": [{"$ref": {"source": "node_output", "node": "check", "path": ["attempt_no"]}}]
+      }
+    },
+    {
+      "id": "double",
+      "task_name": "demo.sum",
+      "task_version": 2,
+      "depends_on": ["load"],
+      "input": {
+        "values": [
+          {"$ref": {"source": "node_output", "node": "load", "path": ["total"]}},
+          {"$ref": {"source": "node_output", "node": "load", "path": ["total"]}}
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+apiVersion: 1
+datasources:
+  - name: TaskRail Prometheus
+    uid: taskrail-prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    jsonData:
+      # As in prometheus.yml. Grafana derives the shortest useful rate interval from it.
+      timeInterval: 10s

@@ -1,0 +1,30 @@
+[project]
+name = "taskrail-sdk"
+version = "0.2.0"
+description = "Python client and command line interface for the TaskRail job queue"
+readme = "README.md"
+requires-python = ">=3.13"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Nazir1710" }]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3.13",
+    "Typing :: Typed",
+]
+urls = { Repository = "https://github.com/Nazir1710/taskrail" }
+# No dependency on the server packages: a client needs no database driver or web framework.
+dependencies = [
+    "httpx>=0.28,<1",
+    "pydantic>=2.11,<3",
+]
+
+[project.optional-dependencies]
+cli = ["typer>=0.26.1,<1"]
+
+[project.scripts]
+taskrail = "taskrail_sdk.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.12,<0.15"]
+build-backend = "uv_build"

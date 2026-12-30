@@ -1,0 +1,220 @@
+# Run by CI: promtool test rules alerts.test.yml
+rule_files: [alerts.yml]
+evaluation_interval: 15s
+
+tests:
+  - name: a service without any process is named, and a silent database is not mistaken for idle
+    interval: 15s
+    input_series:
+      - series: 'up{job="taskrail-api", instance="a:9100"}'
+        values: "1x40"
+      - series: 'up{job="taskrail-worker", instance="b:9100"}'
+        values: "1x8 0x32"
+      - series: 'up{job="taskrail-maintenance", instance="c:9100"}'
+        values: "1x40"
+      - series: 'taskrail_db_snapshot_timestamp_seconds{instance="c:9100"}'
+        values: "0+15x8 stale"
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: TaskRailServiceMissing
+        exp_alerts: []
+      - eval_time: 1m
+        alertname: TaskRailProcessDown
+        exp_alerts: []
+      - eval_time: 1m
+        alertname: TaskRailTotalsMissing
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: TaskRailServiceMissing
+        exp_alerts:
+          - exp_labels: { severity: critical, job: taskrail-worker }
+            exp_annotations: { summary: "No taskrail-worker process answers" }
+      - eval_time: 6m
+        alertname: TaskRailProcessDown
+        exp_alerts:
+          - exp_labels: { severity: warning, job: taskrail-worker, instance: "b:9100" }
+            exp_annotations: { summary: "taskrail-worker on b:9100 does not answer" }
+      - eval_time: 6m
+        alertname: TaskRailTotalsMissing
+        exp_alerts:
+          - exp_labels: { severity: critical }
+            exp_annotations:
+              summary: The database totals are missing or old
+              description: "Backlog alerts cannot fire now. Check maintenance and PostgreSQL."
+
+  - name: two maintenance processes report one total, not twice as many jobs
+    interval: 15s
+    input_series:
+      - series: 'taskrail_db_unclaimable_jobs{instance="a:9100"}'
+        values: "4x40"
+      - series: 'taskrail_db_unclaimable_jobs{instance="b:9100"}'
+        values: "4x40"
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: TaskRailJobsWithoutWorker
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: TaskRailJobsWithoutWorker
+        exp_alerts:
+          - exp_labels: { severity: warning }
+            exp_annotations: { summary: "4 due jobs have no live worker that could run them" }
+
+  - name: recovered leases add up over the processes that recovered them
+    interval: 15s
+    input_series:
+      - series: 'taskrail_leases_recovered_total{instance="a:9100", job_state="READY"}'
+        values: "0x4 2x36"
+      - series: 'taskrail_leases_recovered_total{instance="b:9100", job_state="READY"}'
+        values: "0x4 2x36"
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: TaskRailLeasesExpiring
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: TaskRailLeasesExpiring
+        exp_alerts:
+          - exp_labels: { severity: warning }
+            exp_annotations:
+              summary: Workers died or lost contact while they were running jobs
+
+  - name: old totals and one overdue loop are visible even while another loop is making progress
+    interval: 15s
+    input_series:
+      - series: 'taskrail_db_snapshot_timestamp_seconds{instance="a:9100"}'
+        values: "0x45"
+      - series: 'taskrail_maintenance_last_success_timestamp_seconds{instance="a:9100",loop="scheduler"}'
+        values: "0x45"
+      - series: 'taskrail_maintenance_last_success_timestamp_seconds{instance="b:9100",loop="snapshot"}'
+        values: "0+15x45"
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: TaskRailMaintenanceLoopFailing
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: TaskRailMaintenanceLoopFailing
+        exp_alerts:
+          - exp_labels: { severity: critical, loop: scheduler }
+            exp_annotations: { summary: "The scheduler has not completed a pass for two minutes" }
+      - eval_time: 5m
+        alertname: TaskRailTotalsMissing
+        exp_alerts:
+          - exp_labels: { severity: critical }
+            exp_annotations:
+              summary: The database totals are missing or old
+              description: "Backlog alerts cannot fire now. Check maintenance and PostgreSQL."
+
+  - name: old due jobs and schedules hold long enough to alert
+    interval: 15s
+    input_series:
+      - series: 'taskrail_db_queue_oldest_due_seconds{instance="a:9100",queue="slow"}'
+        values: "360x40"
+      - series: 'taskrail_db_queue_oldest_due_seconds{instance="b:9100",queue="fast"}'
+        values: "60x40"
+      - series: 'taskrail_db_schedule_next_due_timestamp_seconds{instance="a:9100"}'
+        values: "0x40"
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: TaskRailBacklogOld
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: TaskRailBacklogOld
+        exp_alerts:
+          - exp_labels: { severity: warning, queue: slow }
+            exp_annotations: { summary: "The oldest due job in slow waits for 6m 0s" }
+      - eval_time: 2m
+        alertname: TaskRailSchedulerBehind
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: TaskRailSchedulerBehind
+        exp_alerts:
+          - exp_labels: { severity: warning }
+            exp_annotations: { summary: "A schedule is due for 5m 0s" }
+
+  - name: attempt and request alert ratios use rates across replicas
+    interval: 15s
+    input_series:
+      - series: 'taskrail_attempts_finished_total{instance="a:9100",job_state="DEAD"}'
+        values: "0+2x50"
+      - series: 'taskrail_attempts_finished_total{instance="b:9100",job_state="SUCCEEDED"}'
+        values: "0+8x50"
+      - series: 'taskrail_http_request_duration_seconds_count{instance="a:9100",status="503"}'
+        values: "0+1x50"
+      - series: 'taskrail_http_request_duration_seconds_count{instance="b:9100",status="200"}'
+        values: "0+9x50"
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: TaskRailJobsDying
+        exp_alerts: []
+      - eval_time: 11m
+        alertname: TaskRailJobsDying
+        exp_alerts:
+          - exp_labels: { severity: warning }
+            exp_annotations: { summary: "20% of attempts end in a dead job" }
+      - eval_time: 4m
+        alertname: TaskRailApiErrors
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: TaskRailApiErrors
+        exp_alerts:
+          - exp_labels: { severity: critical }
+            exp_annotations: { summary: "10% of API requests fail" }
+
+  - name: histogram delay and sustained pool saturation are distinguished from a short spike
+    interval: 15s
+    input_series:
+      - series: 'taskrail_http_request_duration_seconds_bucket{instance="a:9100",le="1"}'
+        values: "0+5x50"
+      - series: 'taskrail_http_request_duration_seconds_bucket{instance="a:9100",le="2"}'
+        values: "0+10x50"
+      - series: 'taskrail_http_request_duration_seconds_bucket{instance="a:9100",le="+Inf"}'
+        values: "0+10x50"
+      - series: 'taskrail_db_pool_size{instance="a:9100",job="taskrail-api"}'
+        values: "5x50"
+      - series: 'taskrail_db_pool_in_use{instance="a:9100",job="taskrail-api"}'
+        values: "5x50"
+      - series: 'taskrail_db_pool_size{instance="b:9100",job="taskrail-api"}'
+        values: "5x50"
+      - series: 'taskrail_db_pool_in_use{instance="b:9100",job="taskrail-api"}'
+        values: "5x4 0x45"
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: TaskRailApiSlow
+        exp_alerts: []
+      - eval_time: 11m
+        alertname: TaskRailApiSlow
+        exp_alerts:
+          - exp_labels: { severity: warning }
+            exp_annotations: { summary: "5 % of API requests take longer than 1.9s" }
+      - eval_time: 2m
+        alertname: TaskRailDatabasePoolExhausted
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: TaskRailDatabasePoolExhausted
+        exp_alerts:
+          - exp_labels: { severity: warning, instance: "a:9100", job: taskrail-api }
+            exp_annotations: { summary: "The API on a:9100 has no free database connection" }
+
+  - name: waiting-job refusals and authentication failures have separate rates
+    interval: 15s
+    input_series:
+      - series: 'taskrail_requests_rejected_total{instance="a:9100",limit="waiting_jobs"}'
+        values: "0+1x44"
+      - series: 'taskrail_authentication_failures_total{instance="a:9100",reason="api_key"}'
+        values: "0+30x44"
+    alert_rule_test:
+      - eval_time: 30s
+        alertname: TaskRailSubmissionsRefused
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: TaskRailSubmissionsRefused
+        exp_alerts:
+          - exp_labels: { severity: warning }
+            exp_annotations: { summary: "New jobs are refused because too many are waiting" }
+      - eval_time: 4m
+        alertname: TaskRailAuthenticationFailures
+        exp_alerts: []
+      - eval_time: 9m
+        alertname: TaskRailAuthenticationFailures
+        exp_alerts:
+          - exp_labels: { severity: warning }
+            exp_annotations: { summary: "Many requests with invalid credentials" }

@@ -1,0 +1,49 @@
+# Dashboard
+node_modules/
+playwright-report/
+test-results/
+apps/dashboard/screenshots/
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+dist/
+build/
+*.egg-info/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+.coverage.*
+htmlcov/
+
+# Local configuration and secrets
+/.agents/
+/.aws/
+/.claude/
+/.codex/
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Local data and logs
+*.log
+*.dump
+
+# Internal reports
+docs/reports/
+/docs/architecture/TaskRail_Phase_[0]_System_Design.md
+/career/
+/interview/
+/portfolio/
+/cv/
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store

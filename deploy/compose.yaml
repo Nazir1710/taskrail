@@ -1,0 +1,270 @@
+# A stack on one computer. Every published port is bound to 127.0.0.1 and speaks plain HTTP.
+# Before other computers may reach it, add compose.public.yaml: docs/operations/deployment.md.
+name: taskrail
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: 10m, max-file: "5" }
+
+x-hardened: &hardened
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  read_only: true
+  logging: *logging
+
+x-app: &app
+  <<: *hardened
+  image: ${TASKRAIL_IMAGE:-taskrail:local}
+  pull_policy: never
+  tmpfs: [/tmp]
+
+x-app-env: &app-env
+  TASKRAIL_LOG_LEVEL: ${TASKRAIL_LOG_LEVEL:-INFO}
+  # Metrics and health of each process. Reachable in the Compose network only, never published.
+  TASKRAIL_METRICS_HOST: 0.0.0.0
+  TASKRAIL_METRICS_PORT: 9100
+  TASKRAIL_OTLP_TRACES_ENDPOINT: ${TASKRAIL_OTLP_TRACES_ENDPOINT:-}
+  TASKRAIL_TRACE_SAMPLE_RATIO: ${TASKRAIL_TRACE_SAMPLE_RATIO:-1}
+
+# Answers from a thread of its own, so it also notices a main loop that hangs.
+x-healthz: &healthz
+  test:
+    - CMD
+    - python
+    - -c
+    - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9100/healthz', timeout=3)"
+  interval: 10s
+  timeout: 5s
+  retries: 3
+  start_period: 30s
+  start_interval: 1s
+
+# Each service connects with a database role that can do no more than it needs. Roles without a
+# password of their own share POSTGRES_PASSWORD, which is good enough on one computer only.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: taskrail
+      POSTGRES_DB: taskrail
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copy deploy/.env.example to deploy/.env first}
+    ports:
+      - "127.0.0.1:${TASKRAIL_DB_PORT:-55432}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    logging: *logging
+    # Parallel queries exchange data here; the default of 64 MB is too little for some of them.
+    shm_size: 256m
+    mem_limit: ${TASKRAIL_DB_MEMORY:-1g}
+    # Finishes a checkpoint; a killed server has to replay its log at the next start.
+    stop_grace_period: 60s
+    # As the services that need it, which otherwise come back without it after a reboot.
+    restart: unless-stopped
+    healthcheck:
+      # -h forces TCP: during first-time initialisation the server listens only on its socket.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "taskrail", "-d", "taskrail"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # Runs at every start and ends. The only service that connects as the database administrator.
+  # Creates the roles of the others, and takes over databases of earlier versions.
+  database-roles:
+    <<: *app
+    command: ["taskrail-admin", "setup-database"]
+    environment:
+      TASKRAIL_DATABASE_URL: postgresql+psycopg://taskrail:${POSTGRES_PASSWORD}@db:5432/taskrail
+      TASKRAIL_DB_OWNER_PASSWORD: ${TASKRAIL_DB_OWNER_PASSWORD:-${POSTGRES_PASSWORD}}
+      TASKRAIL_DB_API_PASSWORD: ${TASKRAIL_DB_API_PASSWORD:-${POSTGRES_PASSWORD}}
+      TASKRAIL_DB_WORKER_PASSWORD: ${TASKRAIL_DB_WORKER_PASSWORD:-${POSTGRES_PASSWORD}}
+      TASKRAIL_DB_MAINTENANCE_PASSWORD: ${TASKRAIL_DB_MAINTENANCE_PASSWORD:-${POSTGRES_PASSWORD}}
+      TASKRAIL_DB_READONLY_PASSWORD: ${TASKRAIL_DB_READONLY_PASSWORD:-}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  migrate:
+    <<: *app
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    command: ["alembic", "upgrade", "head"]
+    environment:
+      TASKRAIL_DATABASE_URL: postgresql+psycopg://taskrail_owner:${TASKRAIL_DB_OWNER_PASSWORD:-${POSTGRES_PASSWORD}}@db:5432/taskrail
+    depends_on:
+      database-roles:
+        condition: service_completed_successfully
+
+  # The web dashboard. It only forwards to the API, which checks every request itself.
+  dashboard:
+    <<: *hardened
+    image: ${TASKRAIL_DASHBOARD_IMAGE:-taskrail-dashboard:local}
+    pull_policy: never
+    build:
+      context: ../apps/dashboard
+    mem_limit: 128m
+    pids_limit: 128
+    environment:
+      DASHBOARD_HOSTS: ${DASHBOARD_HOSTS:-localhost 127.0.0.1}
+    tmpfs:
+      - /tmp
+      # The entry point writes the configuration here, as the user of the image.
+      - /etc/nginx/conf.d:uid=101,gid=101
+    ports:
+      - "127.0.0.1:${TASKRAIL_DASHBOARD_PORT:-8080}:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  api:
+    <<: *app
+    command: ["taskrail-api"]
+    mem_limit: ${TASKRAIL_API_MEMORY:-512m}
+    pids_limit: 128
+    stop_grace_period: 30s
+    environment:
+      <<: *app-env
+      TASKRAIL_DATABASE_URL: postgresql+psycopg://taskrail_api:${TASKRAIL_DB_API_PASSWORD:-${POSTGRES_PASSWORD}}@db:5432/taskrail
+      # Inside the container only; the published port below stays on loopback.
+      TASKRAIL_API_HOST: 0.0.0.0
+      TASKRAIL_API_ALLOWED_HOSTS: ${TASKRAIL_API_ALLOWED_HOSTS:-["127.0.0.1","localhost"]}
+      TASKRAIL_TRUSTED_PROXIES: ${TASKRAIL_TRUSTED_PROXIES:-[]}
+      TASKRAIL_API_DOCS: ${TASKRAIL_API_DOCS:-false}
+      TASKRAIL_RATE_LIMIT_PER_SECOND: ${TASKRAIL_RATE_LIMIT_PER_SECOND:-200}
+      TASKRAIL_MAX_WAITING_JOBS: ${TASKRAIL_MAX_WAITING_JOBS:-100000}
+    ports:
+      - "127.0.0.1:${TASKRAIL_API_PORT:-8000}:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=3)"
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  worker:
+    <<: *app
+    command: ["taskrail-worker"]
+    # Includes the handlers. If it is reached, the kernel kills processes and jobs run again.
+    mem_limit: ${TASKRAIL_WORKER_MEMORY:-1g}
+    pids_limit: ${TASKRAIL_WORKER_PIDS:-1024}
+    environment:
+      <<: *app-env
+      TASKRAIL_DATABASE_URL: postgresql+psycopg://taskrail_worker:${TASKRAIL_DB_WORKER_PASSWORD:-${POSTGRES_PASSWORD}}@db:5432/taskrail
+      TASKRAIL_WORKER_QUEUES: ${TASKRAIL_WORKER_QUEUES:-default}
+      TASKRAIL_WORKER_CONCURRENCY: ${TASKRAIL_WORKER_CONCURRENCY:-4}
+      TASKRAIL_WORKER_POLL_SECONDS: ${TASKRAIL_WORKER_POLL_SECONDS:-0.25}
+      TASKRAIL_WORKER_MAX_IDLE_SECONDS: ${TASKRAIL_WORKER_MAX_IDLE_SECONDS:-2}
+      TASKRAIL_LEASE_SECONDS: ${TASKRAIL_LEASE_SECONDS:-30}
+      TASKRAIL_HEARTBEAT_SECONDS: ${TASKRAIL_HEARTBEAT_SECONDS:-10}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck: *healthz
+    # Collects processes that handlers leave behind; the worker is not an init system.
+    init: true
+    # Longer than the worker's own 30 s drain period, so Docker does not cut it short.
+    stop_grace_period: 60s
+    restart: unless-stopped
+
+  # Recovers jobs whose worker died, creates the jobs of recurring schedules and moves workflow
+  # runs forward. Several copies can run at the same time.
+  maintenance:
+    <<: *app
+    command: ["taskrail-maintenance"]
+    mem_limit: ${TASKRAIL_MAINTENANCE_MEMORY:-512m}
+    pids_limit: 128
+    environment:
+      <<: *app-env
+      TASKRAIL_DATABASE_URL: postgresql+psycopg://taskrail_maintenance:${TASKRAIL_DB_MAINTENANCE_PASSWORD:-${POSTGRES_PASSWORD}}@db:5432/taskrail
+      TASKRAIL_REAPER_INTERVAL_SECONDS: ${TASKRAIL_REAPER_INTERVAL_SECONDS:-5}
+      TASKRAIL_SCHEDULER_INTERVAL_SECONDS: ${TASKRAIL_SCHEDULER_INTERVAL_SECONDS:-1}
+      TASKRAIL_RECONCILER_INTERVAL_SECONDS: ${TASKRAIL_RECONCILER_INTERVAL_SECONDS:-1}
+      TASKRAIL_SNAPSHOT_INTERVAL_SECONDS: ${TASKRAIL_SNAPSHOT_INTERVAL_SECONDS:-15}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck: *healthz
+    restart: unless-stopped
+
+  # Only with `--profile monitoring`.
+  prometheus:
+    <<: *hardened
+    image: prom/prometheus:v3.17.0
+    mem_limit: 1g
+    pids_limit: 256
+    profiles: [monitoring]
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=${PROMETHEUS_RETENTION:-15d}
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "127.0.0.1:${TASKRAIL_PROMETHEUS_PORT:-9090}:9090"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9090/-/ready"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  grafana:
+    <<: *hardened
+    image: grafana/grafana:13.4.1
+    mem_limit: 1g
+    pids_limit: 512
+    profiles: [monitoring]
+    # Without a password Grafana would start with its well-known default.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        if [ -z "$$GF_SECURITY_ADMIN_PASSWORD" ]; then
+          echo "set GRAFANA_ADMIN_PASSWORD in deploy/.env" >&2
+          exit 1
+        fi
+        exec /run.sh
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+    tmpfs: [/tmp]
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/etc/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "127.0.0.1:${TASKRAIL_GRAFANA_PORT:-3000}:3000"
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+    restart: unless-stopped
+
+volumes:
+  db-data:
+  prometheus-data:
+  grafana-data:

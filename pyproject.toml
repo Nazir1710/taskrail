@@ -1,0 +1,111 @@
+[project]
+name = "taskrail"
+version = "0.2.0"
+description = "TaskRail PostgreSQL job queue workspace"
+readme = "README.md"
+requires-python = ">=3.13"
+license = "Apache-2.0"
+dependencies = [
+    "alembic>=1.20,<2",
+    "taskrail-api",
+    "taskrail-core",
+    "taskrail-maintenance",
+    "taskrail-worker",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29,<1",
+    "hypothesis>=6.179,<7",
+    "mypy>=2.5,<3",
+    "pre-commit>=4.7,<5",
+    "pytest>=9.2,<10",
+    "pytest-asyncio>=1.5,<2",
+    "pytest-cov>=7.1,<8",
+    "ruff>=0.17.8,<0.18",
+    "taskrail-sdk[cli]",
+    "testcontainers>=4.16,<5",
+]
+
+[tool.uv]
+package = false
+required-version = ">=0.13"
+
+[tool.uv.workspace]
+members = ["packages/*", "apps/*"]
+# The dashboard is a Node project, not a Python package.
+exclude = ["apps/dashboard"]
+
+[tool.uv.sources]
+taskrail-api = { workspace = true }
+taskrail-core = { workspace = true }
+taskrail-maintenance = { workspace = true }
+taskrail-sdk = { workspace = true }
+taskrail-worker = { workspace = true }
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+extend-exclude = ["apps/dashboard"]
+src = [
+    ".",
+    "packages/taskrail-core/src",
+    "packages/taskrail-sdk/src",
+    "apps/api/src",
+    "apps/maintenance/src",
+    "apps/worker/src",
+    "tests",
+]
+
+[tool.ruff.lint]
+select = ["ASYNC", "B", "C4", "DTZ", "E", "F", "I", "N", "PT", "RUF", "S", "SIM", "T20", "UP", "W"]
+
+[tool.ruff.lint.per-file-ignores]
+"deploy/smoke_test.py" = ["S101"]
+# The examples and the command line print their results.
+"examples/**" = ["S101", "T20"]
+"tests/**" = [
+    "ASYNC110", # polling is the only way to observe another process or thread
+    "PT012",    # rollback tests need a transaction inside pytest.raises
+    "S101",
+    "S603",
+]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+warn_unreachable = true
+plugins = ["pydantic.mypy"]
+files = ["packages", "apps", "migrations", "tests", "deploy", "examples", "benchmarks", "tools"]
+# npm packages can ship Python files.
+exclude = ["^apps/dashboard/"]
+explicit_package_bases = true
+namespace_packages = true
+mypy_path = [
+    ".",
+    "deploy",
+    "packages/taskrail-core/src",
+    "packages/taskrail-sdk/src",
+    "apps/api/src",
+    "apps/maintenance/src",
+    "apps/worker/src",
+    "tests",
+]
+
+[[tool.mypy.overrides]]
+module = ["testcontainers.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+minversion = "9.0"
+testpaths = ["tests"]
+pythonpath = [".", "tests"]
+addopts = ["--strict-markers", "--strict-config", "--import-mode=importlib", "-ra"]
+xfail_strict = true
+filterwarnings = ["error"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.coverage.run]
+branch = true
+source = ["taskrail_core", "taskrail_sdk", "taskrail_api", "taskrail_maintenance", "taskrail_worker"]

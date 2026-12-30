@@ -1,0 +1,30 @@
+[project]
+name = "taskrail-core"
+version = "0.2.0"
+description = "TaskRail domain model, task manifest and PostgreSQL persistence"
+requires-python = ">=3.13"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Nazir1710" }]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3.13",
+    "Typing :: Typed",
+    # Part of the container image. PyPI refuses uploads with this classifier.
+    "Private :: Do Not Upload",
+]
+urls = { Repository = "https://github.com/Nazir1710/taskrail" }
+dependencies = [
+    "cronsim>=2.9,<3",
+    "opentelemetry-exporter-otlp-proto-http>=1.38,<2",
+    "opentelemetry-sdk>=1.38,<2",
+    "prometheus-client>=0.23,<1",
+    "psycopg[binary]>=3.3,<4",
+    "pydantic>=2.14,<3",
+    "pydantic-settings>=2.16,<3",
+    "sqlalchemy[asyncio]>=2.1,<2.2",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.12,<0.15"]
+build-backend = "uv_build"

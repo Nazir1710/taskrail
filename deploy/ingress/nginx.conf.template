@@ -1,0 +1,171 @@
+# The only public entrance of the stack: ends TLS, limits strangers and hides everything that
+# is not meant for them. Used with deploy/compose.public.yaml, see docs/operations/deployment.md.
+#
+# A template: the entry point of the image replaces the ${INGRESS_*} variables.
+
+# Clients are told apart by the address of their connection. Nothing they send can change it.
+# Behind a CDN or a load balancer all connections come from there: add its addresses with
+# set_real_ip_from and real_ip_header, or every client shares one limit.
+#
+# The zones are counted for all API processes together. A full zone forgets the address that it
+# has not seen for the longest time, so it cannot grow; 10 MB hold about 160 000 addresses.
+limit_req_zone $binary_remote_addr zone=requests:10m rate=${INGRESS_REQUESTS_PER_SECOND}r/s;
+limit_req_zone $anonymous_address zone=anonymous:10m rate=${INGRESS_ANONYMOUS_PER_SECOND}r/s;
+limit_req_zone $sign_in_address zone=sign_in:10m rate=${INGRESS_SIGN_IN_PER_MINUTE}r/m;
+limit_conn_zone $binary_remote_addr zone=address:10m;
+limit_conn_zone $server_name zone=everybody:1m;
+limit_req_status 429;
+limit_conn_status 429;
+
+# Requests that carry neither a key nor a session cookie. An empty key is not limited.
+map "$http_authorization:$http_cookie" $anonymous_address {
+    default $binary_remote_addr;
+    "~*^bearer trk_" "";
+    "~taskrail_session=trs_" "";
+}
+
+# Signing in and out, but not asking who is signed in, which every page load does.
+map "$request_method $uri" $sign_in_address {
+    default "";
+    "POST /api/v1/session" $binary_remote_addr;
+    "DELETE /api/v1/session" $binary_remote_addr;
+}
+
+map "${INGRESS_EXTERNAL_HTTPS_PORT}" $https_port_suffix {
+    443 "";
+    default ":${INGRESS_EXTERNAL_HTTPS_PORT}";
+}
+
+# Without the URL and without headers: both can hold what does not belong in a log. Each server
+# has to name this log, because one named here would be added to the image's own, which has both.
+log_format ingress escape=json
+    '{"time":"$time_iso8601","service":"ingress","client":"$remote_addr","method":"$request_method",'
+    '"status":$status,"bytes":$body_bytes_sent,"seconds":$request_time,'
+    '"upstream_status":"$upstream_status","upstream_seconds":"$upstream_response_time",'
+    '"limited":"$limit_req_status$limit_conn_status","request_id":"$upstream_http_x_request_id"}';
+# nginx's HTTP error messages can include the raw request target on an upstream failure.
+# Log upstream outcomes in the sanitized access log. Startup errors use the main error log.
+error_log /dev/null;
+# A refused request is in the access log already.
+limit_req_log_level info;
+limit_conn_log_level info;
+
+server_tokens off;
+
+# Slow senders lose their connection, and reach the API only with a complete request.
+client_header_timeout 10s;
+client_body_timeout 10s;
+send_timeout 30s;
+client_header_buffer_size 1k;
+large_client_header_buffers 4 8k;
+client_max_body_size 1m;
+
+ssl_protocols TLSv1.2 TLSv1.3;
+ssl_ciphers ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305;
+ssl_prefer_server_ciphers off;
+ssl_session_cache shared:tls:10m;
+ssl_session_timeout 1d;
+ssl_session_tickets off;
+
+resolver 127.0.0.11 valid=5s ipv6=off;
+
+upstream api {
+    zone api 64k;
+    server api:8000 resolve max_fails=3 fail_timeout=5s;
+    keepalive 32;
+}
+upstream dashboard {
+    zone dashboard 64k;
+    server dashboard:8080 resolve;
+}
+
+# No certificate and no answer for a name that is not ours.
+server {
+    access_log /dev/stdout ingress;
+    listen 8443 ssl default_server;
+    ssl_reject_handshake on;
+    # For another Host header on a connection that was opened for our name.
+    return 421;
+}
+
+server {
+    access_log /dev/stdout ingress;
+    listen 8080 default_server;
+    server_name _;
+    return 444;
+}
+
+server {
+    access_log /dev/stdout ingress;
+    listen 8080;
+    server_name ${INGRESS_HOST};
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/acme;
+        try_files $uri =404;
+    }
+    # A client that sends its key here has already exposed it. Following a redirect would hide
+    # the mistake, so it gets an error instead.
+    location /api/ {
+        default_type application/json;
+        return 403 '{"code":"https_required","message":"use https"}';
+    }
+    location / {
+        return 301 https://${INGRESS_HOST}$https_port_suffix$request_uri;
+    }
+}
+
+server {
+    access_log /dev/stdout ingress;
+    listen 8443 ssl;
+    http2 on;
+    server_name ${INGRESS_HOST};
+    ssl_certificate /run/secrets/tls_certificate;
+    ssl_certificate_key /run/secrets/tls_key;
+
+    add_header Strict-Transport-Security "max-age=31536000" always;
+
+    limit_conn address ${INGRESS_CONNECTIONS_PER_ADDRESS};
+    limit_conn everybody ${INGRESS_CONNECTIONS};
+    limit_req zone=requests burst=${INGRESS_REQUEST_BURST} nodelay;
+    limit_req zone=anonymous burst=${INGRESS_ANONYMOUS_BURST} nodelay;
+    limit_req zone=sign_in burst=${INGRESS_SIGN_IN_BURST} nodelay;
+
+    proxy_http_version 1.1;
+    proxy_set_header Connection "";
+    # With the port, which is part of the browser's Origin. The name was matched by server_name.
+    proxy_set_header Host $http_host;
+    # Replaced, never extended: whatever the client sent in these is gone. The API believes them
+    # only from the network that it shares with this proxy.
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header X-Forwarded-Host "";
+    proxy_set_header Forwarded "";
+    proxy_set_header X-Real-IP "";
+    proxy_connect_timeout 5s;
+    proxy_read_timeout 30s;
+    # Another API process is tried only if this one got nothing yet. nginx never repeats a POST
+    # or PATCH that it has sent, because the first one may have been carried out.
+    proxy_next_upstream error timeout;
+    proxy_next_upstream_tries 2;
+
+    location = /api/v1/events/stream {
+        proxy_pass http://api;
+        proxy_buffering off;
+        proxy_read_timeout 60s;
+    }
+    location /api/ {
+        proxy_pass http://api;
+    }
+    location /health/ {
+        proxy_pass http://api;
+    }
+    # The API's own documentation pages and anything that looks like a metrics page. The
+    # dashboard would answer with its start page.
+    location ~ ^/(docs|openapi\.json|metrics|healthz)(/|$) {
+        return 404;
+    }
+    location / {
+        proxy_pass http://dashboard;
+    }
+}

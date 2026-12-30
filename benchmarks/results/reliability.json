@@ -1,0 +1,353 @@
+{
+  "format": 1,
+  "started_at": "2026-12-29T21:49:15+00:00",
+  "command": "python -m benchmarks reliability",
+  "environment": {
+    "hardware": {
+      "cpu": "Intel(R) Core(TM) i5-8365U CPU @ 1.60GHz",
+      "logical_cpus": 8,
+      "memory_mib": 7172
+    },
+    "software": {
+      "kernel": "7.0.0-56-generic",
+      "python": "3.13.18",
+      "docker": "29.1.3",
+      "postgres_image": "postgres:17-alpine",
+      "taskrail-core": "0.2.0",
+      "fastapi": "0.169.1",
+      "uvicorn": "0.58.0",
+      "SQLAlchemy": "2.1.10",
+      "psycopg": "3.3.11"
+    },
+    "database": {
+      "effective_cache_size": "4GB",
+      "fsync": "on",
+      "full_page_writes": "on",
+      "max_connections": "100",
+      "max_wal_size": "1GB",
+      "random_page_cost": "4",
+      "server_version": "17.12",
+      "shared_buffers": "128MB",
+      "synchronous_commit": "on",
+      "work_mem": "4MB"
+    },
+    "database_options": [
+      "shared_preload_libraries=pg_stat_statements",
+      "track_io_timing=on"
+    ],
+    "api_settings": {
+      "TASKRAIL_RATE_LIMIT_PER_SECOND": "0",
+      "TASKRAIL_MAX_WAITING_JOBS": "0"
+    },
+    "load_average": 1.64
+  },
+  "results": {
+    "worker_killed": {
+      "summary": "SIGKILL to one of four workers",
+      "killed_workers": 1,
+      "jobs_running_on_them": 4,
+      "claimed_again_after": {
+        "jobs": 4,
+        "first_seconds": 33.6,
+        "last_seconds": 33.6
+      },
+      "longest_gap_without_completion_seconds": 0.33,
+      "jobs": 360,
+      "states": {
+        "SUCCEEDED": 360
+      },
+      "attempts": 364,
+      "attempt_outcomes": {
+        "EXPIRED": 4,
+        "SUCCEEDED": 360
+      },
+      "handler_executions": 364,
+      "jobs_executed_more_than_once": 4,
+      "attempts_executed_more_than_once": 0,
+      "stale_reports_refused": 0,
+      "violated_invariants": {},
+      "succeeded_without_execution": 0,
+      "submissions_confirmed": 360,
+      "submissions_repeated": 0,
+      "submissions_unanswered": 0,
+      "confirmed_but_missing": 0,
+      "keys_sharing_a_job": 0,
+      "jobs_nobody_asked_for": 0,
+      "longest_wait_for_confirmation_seconds": 0.08,
+      "correct": true
+    },
+    "three_workers_killed": {
+      "summary": "SIGKILL to three of four workers at once, three new ones after 3 s",
+      "killed_workers": 3,
+      "jobs_running_on_them": 10,
+      "claimed_again_after": {
+        "jobs": 10,
+        "first_seconds": 33.2,
+        "last_seconds": 34.2
+      },
+      "longest_gap_without_completion_seconds": 0.49,
+      "jobs": 360,
+      "states": {
+        "SUCCEEDED": 360
+      },
+      "attempts": 370,
+      "attempt_outcomes": {
+        "EXPIRED": 10,
+        "SUCCEEDED": 360
+      },
+      "handler_executions": 370,
+      "jobs_executed_more_than_once": 10,
+      "attempts_executed_more_than_once": 0,
+      "stale_reports_refused": 0,
+      "violated_invariants": {},
+      "succeeded_without_execution": 0,
+      "submissions_confirmed": 360,
+      "submissions_repeated": 0,
+      "submissions_unanswered": 0,
+      "confirmed_but_missing": 0,
+      "keys_sharing_a_job": 0,
+      "jobs_nobody_asked_for": 0,
+      "longest_wait_for_confirmation_seconds": 0.21,
+      "correct": true
+    },
+    "worker_frozen": {
+      "summary": "SIGSTOP for twice the lease, then SIGCONT",
+      "jobs_running_on_it": 2,
+      "claimed_again_after": {
+        "jobs": 2,
+        "first_seconds": 7.9,
+        "last_seconds": 11.8
+      },
+      "handlers_stopped_by_it": 2,
+      "jobs": 40,
+      "states": {
+        "SUCCEEDED": 40
+      },
+      "attempts": 42,
+      "attempt_outcomes": {
+        "EXPIRED": 2,
+        "SUCCEEDED": 40
+      },
+      "handler_executions": 42,
+      "jobs_executed_more_than_once": 2,
+      "attempts_executed_more_than_once": 0,
+      "stale_reports_refused": 2,
+      "violated_invariants": {},
+      "succeeded_without_execution": 0,
+      "submissions_confirmed": 40,
+      "submissions_repeated": 0,
+      "submissions_unanswered": 0,
+      "confirmed_but_missing": 0,
+      "keys_sharing_a_job": 0,
+      "jobs_nobody_asked_for": 0,
+      "longest_wait_for_confirmation_seconds": 0.05,
+      "correct": true
+    },
+    "api_killed": {
+      "summary": "SIGKILL to the only API process, three times",
+      "api_kills": 3,
+      "jobs": 1000,
+      "states": {
+        "SUCCEEDED": 1000
+      },
+      "attempts": 1000,
+      "attempt_outcomes": {
+        "SUCCEEDED": 1000
+      },
+      "handler_executions": 1000,
+      "jobs_executed_more_than_once": 0,
+      "attempts_executed_more_than_once": 0,
+      "stale_reports_refused": 0,
+      "violated_invariants": {},
+      "succeeded_without_execution": 0,
+      "submissions_confirmed": 1000,
+      "submissions_repeated": 1008,
+      "submissions_unanswered": 0,
+      "confirmed_but_missing": 0,
+      "keys_sharing_a_job": 0,
+      "jobs_nobody_asked_for": 0,
+      "longest_wait_for_confirmation_seconds": 2.83,
+      "correct": true
+    },
+    "database_killed": {
+      "summary": "SIGKILL to PostgreSQL, twice",
+      "database_kills": 2,
+      "unavailable_seconds": [
+        0.68,
+        0.58
+      ],
+      "first_claim_after_ready_seconds": [
+        0.17,
+        1.52
+      ],
+      "services_that_ended": 0,
+      "jobs": 1050,
+      "states": {
+        "SUCCEEDED": 1050
+      },
+      "attempts": 1050,
+      "attempt_outcomes": {
+        "SUCCEEDED": 1050
+      },
+      "handler_executions": 1050,
+      "jobs_executed_more_than_once": 0,
+      "attempts_executed_more_than_once": 0,
+      "stale_reports_refused": 0,
+      "violated_invariants": {},
+      "succeeded_without_execution": 0,
+      "submissions_confirmed": 1050,
+      "submissions_repeated": 48,
+      "submissions_unanswered": 0,
+      "confirmed_but_missing": 0,
+      "keys_sharing_a_job": 0,
+      "jobs_nobody_asked_for": 0,
+      "longest_wait_for_confirmation_seconds": 1.34,
+      "correct": true
+    },
+    "maintenance_killed": {
+      "summary": "no maintenance process for 20 s",
+      "occurrences_during_the_outage": 0,
+      "missed_occurrences_dispatched_after_restart_seconds": 0.68,
+      "claimed_again_after": {
+        "jobs": 4,
+        "first_seconds": 31.6,
+        "last_seconds": 31.6
+      },
+      "jobs": 250,
+      "states": {
+        "SUCCEEDED": 250
+      },
+      "attempts": 254,
+      "attempt_outcomes": {
+        "EXPIRED": 4,
+        "SUCCEEDED": 250
+      },
+      "handler_executions": 254,
+      "jobs_executed_more_than_once": 4,
+      "attempts_executed_more_than_once": 0,
+      "stale_reports_refused": 0,
+      "violated_invariants": {},
+      "succeeded_without_execution": 0,
+      "submissions_confirmed": 240,
+      "submissions_repeated": 0,
+      "submissions_unanswered": 0,
+      "confirmed_but_missing": 0,
+      "keys_sharing_a_job": 0,
+      "jobs_nobody_asked_for": 0,
+      "longest_wait_for_confirmation_seconds": 0.06,
+      "correct": true
+    },
+    "collectors_down": {
+      "summary": "no tracing, a refusing and a hanging collector",
+      "without_tracing": {
+        "end_to_end": {
+          "samples": 225,
+          "p50": 309.25,
+          "p95": 446.982,
+          "max": 809.123
+        },
+        "jobs": 225,
+        "correct": true
+      },
+      "collector_refuses": {
+        "end_to_end": {
+          "samples": 225,
+          "p50": 316.093,
+          "p95": 454.327,
+          "max": 753.584
+        },
+        "jobs": 225,
+        "correct": true
+      },
+      "collector_hangs": {
+        "end_to_end": {
+          "samples": 225,
+          "p50": 315.93,
+          "p95": 457.67,
+          "max": 793.173
+        },
+        "jobs": 225,
+        "correct": true
+      },
+      "correct": true
+    },
+    "backlog": {
+      "summary": "60 submissions/s without workers for 15 s, then 3 workers",
+      "waiting_when_workers_started": 899,
+      "caught_up_after_seconds": 11.4,
+      "jobs": 1500,
+      "states": {
+        "SUCCEEDED": 1500
+      },
+      "attempts": 1500,
+      "attempt_outcomes": {
+        "SUCCEEDED": 1500
+      },
+      "handler_executions": 1500,
+      "jobs_executed_more_than_once": 0,
+      "attempts_executed_more_than_once": 0,
+      "stale_reports_refused": 0,
+      "violated_invariants": {},
+      "succeeded_without_execution": 0,
+      "submissions_confirmed": 1500,
+      "submissions_repeated": 0,
+      "submissions_unanswered": 0,
+      "confirmed_but_missing": 0,
+      "keys_sharing_a_job": 0,
+      "jobs_nobody_asked_for": 0,
+      "longest_wait_for_confirmation_seconds": 7.44,
+      "correct": true
+    },
+    "cancellations": {
+      "summary": "400 submissions, half of them cancelled concurrently",
+      "answers_to_cancellations": {
+        "202": 222,
+        "409": 53
+      },
+      "confirmed_cancellations": 148,
+      "confirmed_but_not_cancelled": 0,
+      "cancelled_without_request": 0,
+      "started_after_cancellation": 0,
+      "jobs": 400,
+      "states": {
+        "CANCELLED": 148,
+        "SUCCEEDED": 252
+      },
+      "attempts": 277,
+      "attempt_outcomes": {
+        "CANCELLED": 6,
+        "SUCCEEDED": 271
+      },
+      "handler_executions": 277,
+      "jobs_executed_more_than_once": 0,
+      "attempts_executed_more_than_once": 0,
+      "stale_reports_refused": 0,
+      "violated_invariants": {},
+      "succeeded_without_execution": 0,
+      "correct": true
+    },
+    "workflows_disrupted": {
+      "summary": "30 runs of 10 nodes; a worker, maintenance and the API are killed",
+      "runs": {
+        "SUCCEEDED": 30
+      },
+      "nodes_running_on_the_worker": 4,
+      "jobs": 300,
+      "states": {
+        "SUCCEEDED": 300
+      },
+      "attempts": 304,
+      "attempt_outcomes": {
+        "EXPIRED": 4,
+        "SUCCEEDED": 300
+      },
+      "handler_executions": 300,
+      "jobs_executed_more_than_once": 0,
+      "attempts_executed_more_than_once": 0,
+      "stale_reports_refused": 0,
+      "violated_invariants": {},
+      "succeeded_without_execution": 0,
+      "correct": true
+    }
+  }
+}

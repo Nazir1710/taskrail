@@ -1,0 +1,110 @@
+# Examples. The thresholds suit a small deployment; adjust them to what is normal for yours.
+# No Alertmanager is part of the stack: alerts show in Prometheus until you connect one.
+#
+# Metrics that start with taskrail_db_ describe the whole deployment and are reported by every
+# maintenance process, hence max(). Connection pool metrics describe a single API process.
+groups:
+  - name: taskrail-availability
+    rules:
+      - alert: TaskRailServiceMissing
+        expr: |
+          label_replace(absent(up{job="taskrail-api"} == 1), "job", "taskrail-api", "", "")
+          or label_replace(absent(up{job="taskrail-worker"} == 1), "job", "taskrail-worker", "", "")
+          or label_replace(
+            absent(up{job="taskrail-maintenance"} == 1), "job", "taskrail-maintenance", "", "")
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: "No {{ $labels.job }} process answers"
+      - alert: TaskRailProcessDown
+        expr: up{job=~"taskrail-.*"} == 0
+        for: 2m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.job }} on {{ $labels.instance }} does not answer"
+      - alert: TaskRailTotalsMissing
+        expr: |
+          absent(taskrail_db_snapshot_timestamp_seconds)
+          or time() - max(taskrail_db_snapshot_timestamp_seconds) > 120
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: "The database totals are missing or old"
+          description: "Backlog alerts cannot fire now. Check maintenance and PostgreSQL."
+      - alert: TaskRailMaintenanceLoopFailing
+        expr: time() - max by (loop) (taskrail_maintenance_last_success_timestamp_seconds) > 120
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: "The {{ $labels.loop }} has not completed a pass for two minutes"
+
+  - name: taskrail-work
+    rules:
+      - alert: TaskRailJobsWithoutWorker
+        expr: max(taskrail_db_unclaimable_jobs) > 0
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $value }} due jobs have no live worker that could run them"
+      - alert: TaskRailBacklogOld
+        expr: max by (queue) (taskrail_db_queue_oldest_due_seconds) > 300
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "The oldest due job in {{ $labels.queue }} waits for {{ $value | humanizeDuration }}"
+      - alert: TaskRailJobsDying
+        expr: |
+          sum(rate(taskrail_attempts_finished_total{job_state="DEAD"}[10m]))
+          / sum(rate(taskrail_attempts_finished_total[10m])) > 0.1
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $value | humanizePercentage }} of attempts end in a dead job"
+      - alert: TaskRailLeasesExpiring
+        expr: sum(increase(taskrail_leases_recovered_total[15m])) > 3
+        labels: { severity: warning }
+        annotations:
+          summary: "Workers died or lost contact while they were running jobs"
+      - alert: TaskRailSchedulerBehind
+        expr: time() - max(taskrail_db_schedule_next_due_timestamp_seconds) > 60
+        for: 2m
+        labels: { severity: warning }
+        annotations:
+          summary: "A schedule is due for {{ $value | humanizeDuration }}"
+
+  - name: taskrail-api
+    rules:
+      - alert: TaskRailApiErrors
+        expr: |
+          sum(rate(taskrail_http_request_duration_seconds_count{status=~"5.."}[5m]))
+          / sum(rate(taskrail_http_request_duration_seconds_count[5m])) > 0.05
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          summary: "{{ $value | humanizePercentage }} of API requests fail"
+      - alert: TaskRailApiSlow
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (rate(taskrail_http_request_duration_seconds_bucket[5m]))) > 1
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "5 % of API requests take longer than {{ $value | humanizeDuration }}"
+      - alert: TaskRailDatabasePoolExhausted
+        expr: taskrail_db_pool_in_use / taskrail_db_pool_size >= 1
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "The API on {{ $labels.instance }} has no free database connection"
+      - alert: TaskRailSubmissionsRefused
+        expr: sum(rate(taskrail_requests_rejected_total{limit="waiting_jobs"}[5m])) > 0
+        for: 1m
+        labels: { severity: warning }
+        annotations:
+          summary: "New jobs are refused because too many are waiting"
+      - alert: TaskRailAuthenticationFailures
+        expr: sum(rate(taskrail_authentication_failures_total[5m])) > 1
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "Many requests with invalid credentials"

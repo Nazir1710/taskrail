@@ -1,0 +1,130 @@
+# Makes the stack of compose.yaml reachable from other computers, over HTTPS only:
+#
+#   docker compose --env-file deploy/.env -f deploy/compose.yaml -f deploy/compose.public.yaml \
+#     up --build --detach --wait
+#
+# The ingress is the only service with a public port. The API, the dashboard and PostgreSQL
+# publish none and sit on networks without a route out, so nobody can go around it. Read
+# docs/operations/deployment.md first; it lists what this does not protect against.
+#
+# Needs Docker Compose 2.24.4 or newer.
+
+services:
+  ingress:
+    image: nginxinc/nginx-unprivileged:1.30-alpine
+    environment:
+      NGINX_ENVSUBST_FILTER: ^INGRESS_
+      INGRESS_HOST: ${TASKRAIL_PUBLIC_HOST:?set the host name of the certificate}
+      INGRESS_EXTERNAL_HTTPS_PORT: ${TASKRAIL_PUBLIC_HTTPS_PORT:-443}
+      INGRESS_REQUESTS_PER_SECOND: ${INGRESS_REQUESTS_PER_SECOND:-200}
+      INGRESS_REQUEST_BURST: ${INGRESS_REQUEST_BURST:-400}
+      INGRESS_ANONYMOUS_PER_SECOND: ${INGRESS_ANONYMOUS_PER_SECOND:-20}
+      INGRESS_ANONYMOUS_BURST: ${INGRESS_ANONYMOUS_BURST:-100}
+      INGRESS_SIGN_IN_PER_MINUTE: ${INGRESS_SIGN_IN_PER_MINUTE:-20}
+      INGRESS_SIGN_IN_BURST: ${INGRESS_SIGN_IN_BURST:-20}
+      INGRESS_CONNECTIONS_PER_ADDRESS: ${INGRESS_CONNECTIONS_PER_ADDRESS:-100}
+      INGRESS_CONNECTIONS: ${INGRESS_CONNECTIONS:-1000}
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /etc/nginx/conf.d:uid=101,gid=101
+    mem_limit: 256m
+    pids_limit: 128
+    volumes:
+      - ./ingress/nginx.conf.template:/etc/nginx/templates/default.conf.template:ro
+      # An ACME client on the host puts its challenges here.
+      - ${TASKRAIL_ACME_DIRECTORY:-./ingress/acme}:/var/www/acme:ro
+    secrets: [tls_certificate, tls_key]
+    ports:
+      # On loopback until you decide otherwise: TASKRAIL_PUBLIC_ADDRESS=0.0.0.0
+      - "${TASKRAIL_PUBLIC_ADDRESS:-127.0.0.1}:${TASKRAIL_PUBLIC_HTTPS_PORT:-443}:8443"
+      - "${TASKRAIL_PUBLIC_ADDRESS:-127.0.0.1}:${TASKRAIL_PUBLIC_HTTP_PORT:-80}:8080"
+    networks: [public, ingress-api, ingress-dashboard]
+    depends_on:
+      api:
+        condition: service_healthy
+      dashboard:
+        condition: service_healthy
+    healthcheck:
+      # The whole way in: certificate, host name and API.
+      test:
+        - CMD-SHELL
+        - curl -sfk -o /dev/null --max-time 4 --resolve "$$INGRESS_HOST:8443:127.0.0.1" "https://$$INGRESS_HOST:8443/health/live"
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+      start_interval: 1s
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: "5" }
+    restart: unless-stopped
+
+  db:
+    ports: !reset []
+    networks: [database]
+
+  database-roles:
+    # Refuses to start the stack with a shared or a short password.
+    command: ["taskrail-admin", "setup-database", "--require-strong-passwords"]
+    networks: [database]
+
+  migrate:
+    networks: [database]
+
+  api:
+    ports: !reset []
+    environment:
+      TASKRAIL_API_ALLOWED_HOSTS: '["${TASKRAIL_PUBLIC_HOST}","127.0.0.1"]'
+      # Only the ingress shares this network with the API.
+      TASKRAIL_TRUSTED_PROXIES: '["${TASKRAIL_INGRESS_SUBNET:-172.31.254.0/28}"]'
+      # These pages would be open to everybody.
+      TASKRAIL_API_DOCS: "false"
+    networks: [ingress-api, database, metrics]
+
+  dashboard:
+    ports: !reset []
+    environment:
+      DASHBOARD_HOSTS: ${TASKRAIL_PUBLIC_HOST} 127.0.0.1
+    # The ingress sends /api to the API itself, so the dashboard only serves files.
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/favicon.svg"]
+    networks: [ingress-dashboard]
+
+  worker:
+    # Handlers usually call something outside. Remove "outbound" if yours do not.
+    networks: [database, metrics, outbound]
+
+  maintenance:
+    networks: [database, metrics]
+
+  prometheus:
+    networks: [metrics, monitoring]
+
+  grafana:
+    networks: [monitoring]
+
+networks:
+  public:
+  ingress-api:
+    internal: true
+    ipam:
+      config:
+        - subnet: ${TASKRAIL_INGRESS_SUBNET:-172.31.254.0/28}
+  ingress-dashboard:
+    internal: true
+  database:
+    internal: true
+  metrics:
+    internal: true
+  # Publishes the ports of Prometheus and Grafana on 127.0.0.1.
+  monitoring:
+  outbound:
+
+secrets:
+  tls_certificate:
+    file: ${TASKRAIL_TLS_CERTIFICATE:?set the path of the certificate chain (PEM)}
+  tls_key:
+    file: ${TASKRAIL_TLS_KEY:?set the path of the private key (PEM)}
